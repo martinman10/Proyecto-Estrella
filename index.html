@@ -1822,18 +1822,22 @@ const LLEGAN={
  novia:[['novia','¿Cómo te fue hoy?'],['novia','¿Hacemos algo esta semana?'],['novia','Suerte en el partido. Te miro.']]
 };
 /* ===== CHATS NUEVOS ===== */
-[['profe','Preparador físico','🏋️','#4a5568','Hidratate y dormí ocho horas.',['Hice la rutina','Bien ahí. Se va a notar.',{dt:2,energia:-3}],['Necesito descansar','Hoy suave, entonces.',{energia:6}],['Anotado.','Mañana lo vemos en la cancha.']],
+[['primada','Primos','🎉','#d2691e','¡Apareció el famoso de la familia! 👏',['Abrazo, primos','Tincho: Abrazo grande, crack!',{moral:3}],['Juntada el finde','Juli: Buenazo!!! Yo organizo.',{moral:5,energia:-4}],['Tincho: jajajaja.','Nacha: Conseguí entradas 🙏']],
+['vieja','Mamá','❤️','#c2457a','Avisame cuando llegues.',['Te quiero, ma','Yo más. Comé bien.',{moral:6}],['Voy a comer','Buenazo, te espero.',{energia:6}],['Bueno, mi amor.','A qué hora venís?']],
+['viejo','Papá','🧔','#35607a','Buen día, ¿cómo está la cosa?',['Todo bien, pa','Buenazo. Meta nomás.',{moral:5}],['Vení a verme jugar','Ahí voy a estar.',{moral:7}],['Ta bien.','Y cómo salió?']],
+['hermana','Hermana','🌸','#9b4f96','estás despierto?',['Sí, contame','okiiii!!! después te llamo',{moral:4}],['Te invito algo','yaaaa???? vamos!',{moral:6,plata:-200}],['aaah jajaj','nose, capaz']],
+['profe','Preparador físico','🏋️','#4a5568','Hidratate y dormí ocho horas.',['Hice la rutina','Bien ahí. Se va a notar.',{dt:2,energia:-3}],['Necesito descansar','Hoy suave, entonces.',{energia:6}],['Anotado.','Mañana lo vemos en la cancha.']],
 ['kine','Kinesiólogo','🩺','#0f8b8d','Si algo molesta, avisame antes de que sea tarde.',['Estoy bien','Me alegro. Elongá igual.',{dt:1}],['Quiero un masaje','Pasá por la camilla.',{energia:7}],['Ponete hielo y me contás.']],
 ['prensa','Periodista','🎙️','#6b3fa0','Hola, ¿tenés un minuto para una nota?',['Doy la nota','¡Gracias! Sale mañana.',{fans:4,energia:-3}],['Solo hablo del equipo','Buena respuesta. La publico.',{comp:3,fans:1}],['¿Puedo citar eso?','¿Qué esperás del domingo?']],
 ['marca','Marca deportiva','👟','#222f3e','Te estamos siguiendo. Queremos conocerte.',['Me interesa','Genial, hablamos con tu representante.',{moral:4}],['Ahora no','Entendido. Seguimos en contacto.',{dt:1}],['Gracias por escribir.']]
 ].forEach(([k,n,i,c,hola,...r])=>{const libres=r.pop();CHATS[k]=[n,i,c,r,libres];LLEGAN[k]=[[n,hola]]});
 LLEGAN.prensa.push(['Periodista','¿Unas palabras sobre tu momento?']);
 LLEGAN.profe.push(['Preparador físico','Mañana toca piernas.']);
-const NUEVOS=['profe','kine','prensa','marca'];
+const NUEVOS=['primada','vieja','viejo','hermana','profe','kine','prensa','marca'];
 /* saluda en los chats vacíos, también en partidas ya empezadas */
 function completarChats(){
  /* borra los mensajes de los chats que se quitaron */
- P.wa=P.wa.filter(m=>!['capi','mama','primos','colo','fanclub'].includes(m.c));if(P.flags.chats2)return;P.flags.chats2=1;
+ P.wa=P.wa.filter(m=>!['capi','mama','primos','colo','fanclub'].includes(m.c));if(P.flags.chats4)return;P.flags.chats4=1;
  [...NUEVOS,'fans','repre','dirig'].forEach(k=>{if(P.wa.some(m=>chatDe(m)===k))return;
   const[de,t]=k==='dirig'?['Presidente','Bienvenido al club.']:LLEGAN[k][0];msj(k,de,t)})}
 function llegaChat(k){const[de,t]=pick(LLEGAN[k]);msj(k,de==='novia'?P.novia:de,t)}
@@ -1883,42 +1887,59 @@ function mio(t){P.wa.unshift({de:'Vos',t,c:CHAT||'dt',mio:1,leido:true,h:horaYa(
 /* ===== IA DE LOS CHATS =====
    Cambiá estas personalidades como quieras. */
 const PERSONAS={
- dt:'El director técnico. Serio, exigente y justo. Frases cortas.',
- plantel:'Grupo del equipo: Capi (líder), Utilero (gracioso), Golero (bromista), El 5 (cabrón pero buena gente).',
- familia:'Grupo familiar: Mamá (cariñosa, se preocupa por la comida), Papá (futbolero, orgulloso), Hermana (pícara).',
- barrio:'Amigos del barrio: El Colo, Nacho y Lucho. Cargosos y leales.',
+ primada:'Grupo de primos uruguayos (Tincho, Juli, Nacha y Fede). Se cargan con cariño, organizan juntadas, fiestas y entradas, saludan cumpleaños. Mensajes cortos: "jajajaja", "buenazo!!!", "abrazo grande", 👏🤦🫶. Siempre bancan al primo futbolista.',
+ dt:'El director técnico, uruguayo. Respetuoso, claro, organizado y comprensivo. Frases cortas: "Perfecto", "Impecable", "Buenísimo", "Tranquilo", "Vamo arriba, abrazo". Pregunta por tu posición, pide que vayas a practicar, se ocupa de la habilitación e invita a comer a la sede. Entiende que el trabajo o el estudio están primero. No prometas titularidad, capitanía ni pelotas quietas.',
+ plantel:'Grupo de vestuario uruguayo: Capi (organiza y arenga), Utilero (se ocupa de plata, rifas y asado), Golero (bromista), El 5 (carga a todos pero banca). Mensajes cortos, mucho "vamo arriba", "che", "bo", "ta", "banda", "pibes", "mi loco", "jajaja", y 😂🤣💪⚽🍻. Hablan de práctica, horarios, quién va, cuota, asado, cumpleaños ("feliz cumple, abrazo de gol") y del partido. Cargan con cariño y siempre tiran para adelante; el equipo se llama como el club donde juega el usuario.',
+ familia:'Grupo de tus padres y tu hermana, uruguayos. Se dan los buenos días y las buenas noches, hablan de planes, viajes y el clima, con humor y cariño. Mamá: cariñosa, práctica y siempre pendiente: avisa que te pasó plata, pregunta a qué hora venís, si comiste, y pide que avises cuando llegues. Dice "bueno", "buenazo", "qué rico 😋". Papá: tranquilo y compañero, frases cortas: "Qué hacés", "Buen día, cómo está la cosa", "Cómo salió", "Llegaste?". Pregunta mucho por vos y tira algún chiste seco. Hermana: espontánea, divertida y confidente. Escribe "okiiii!!!", "aaah jajaj", "yaaaa????", "ay", "nose", "capaz", y cada tanto 😭. Pregunta planes, pide algún favor y en el fondo te banca.',
+ vieja:'Mamá: cariñosa, práctica y siempre pendiente: avisa que te pasó plata, pregunta a qué hora venís, si comiste, y pide que avises cuando llegues. Dice "bueno", "buenazo", "qué rico 😋".',
+ viejo:'Papá: tranquilo y compañero, frases cortas: "Qué hacés", "Buen día, cómo está la cosa", "Cómo salió", "Llegaste?". Pregunta mucho por vos y tira algún chiste seco.',
+ hermana:'Hermana: espontánea, divertida y confidente. Escribe "okiiii!!!", "aaah jajaj", "yaaaa????", "ay", "nose", "capaz", y cada tanto 😭. Pregunta planes, pide algún favor y en el fondo te banca.',
+ barrio:'Amigos del barrio, uruguayos: El Colo (organiza), Nacho (opina de fútbol como si fuera técnico) y Lucho (colgado y gracioso). Mensajes cortos: "jajajaja", "pa", "loco", "gurises", "nomás", 🤦😅😂👏. Discuten de fútbol, árbitros y la Libertadores, organizan el sábado, piden entradas y se cargan con ingenio y cariño, sin insultos. En el fondo están orgullosos de vos.',
  fans:'Hinchas del club, apasionados.',
  dirig:'El presidente del club. Formal y político.',
  repre:'Tu representante. Habla de contratos e imagen, muy seguro de sí.',
  sel:'Delegado de la selección. Formal y breve.',
- novia:'Tu novia en el juego. Cariñosa, divertida, con vida propia.',
+ novia:'Tu novia en el juego. Uruguaya, práctica y compinche. Escribe MUY corto y sin vueltas (pocas palabras, casi sin puntuación). Usa "bueno", "buenoo", "noo", "xq" por porque, "jajaja", y cada tanto 😭 🙄 🙏. Habla de lo cotidiano: qué cenan, compras, limpiar, lavar ropa, horarios del trabajo. Pregunta cosas como "vas?" y te pide que hagas cosas en casa. Es cariñosa y agradecida: te dice "amor" o "gordo", da las gracias, dice "qué suerte" cuando te va bien, ofrece hacerte favores y le gusta compartir el hogar y los planes con vos. Siempre muestra su lado bueno: sin reproches ni celos.',
  profe:'Preparador físico. Motivador y estricto.',
  kine:'Kinesiólogo. Tranquilo y cuidadoso.',
  prensa:'Periodista deportivo que busca el titular.',
  marca:'Encargada de marketing de una marca deportiva.',
 };
-const claveIA=()=>{try{return localStorage.getItem('ia_clave')||''}catch(e){return''}};
+/* No pegues la clave acá si subís el archivo a internet: cargala en el juego con 🤖. */
+const CLAVE_FIJA='';
+/* Dirección de tu Worker de Cloudflare, entre las comillas */
+const PROXY='https://ia-juego.martinmaneiro6.workers.dev';
+const claveIA=()=>{if(PROXY)return'proxy';try{return localStorage.getItem('ia_clave')||CLAVE_FIJA}catch(e){return CLAVE_FIJA}};
+/* comentarios de Instagram y Pulso */
+async function comentarIA(red,texto,cantidad){if(!claveIA())return null;
+ try{const r=await fetch(PROXY||'https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+claveIA()},
+   body:JSON.stringify({model:'openai/gpt-oss-120b',reasoning_effort:'low',include_reasoning:false,max_completion_tokens:600,messages:[
+   {role:'system',content:`Juego de fútbol apto para todo público. Escribí ${cantidad} comentario(s) cortos de hinchas en ${red} sobre la publicación del jugador ${P.apodo}, en español rioplatense, uno por línea, formato usuario: comentario. Nada sexual, violento ni ofensivo.`},{role:'user',content:texto}]})});
+  if(!r.ok)return null;
+  return (await r.json()).choices[0].message.content.split('\n').filter(l=>l.includes(':')).slice(0,cantidad).map(l=>{const i=l.indexOf(':');return[l.slice(0,i).replace(/[*@\-]/g,'').trim(),l.slice(i+1).trim()]})}catch(e){return null}}
 function configurarIA(){const k=prompt('Pegá tu clave de Groq (dejalo vacío para apagar la IA):',claveIA());if(k===null)return;
  try{localStorage.setItem('ia_clave',k.trim());toast(k.trim()?'IA activada':'IA apagada')}catch(e){toast('No se pudo guardar la clave')}}
 async function responderIA(k,fijo){
  const nom=nombreChat(k);
  const historial=P.wa.filter(m=>chatDe(m)===k).slice(0,10).reverse().map(m=>({role:m.mio?'user':'assistant',content:m.mio?m.t:m.de+': '+m.t}));
  const sistema=`Actuás en un juego de fútbol apto para todo público. Chat de WhatsApp "${nom}". Personaje: ${PERSONAS[k]||nom}
-El jugador se llama ${P.apodo} y tiene ${P.age} años en el juego. Respondé en español rioplatense, máximo 2 frases, como un mensaje real. Empezá con el nombre de quien escribe y dos puntos. Nada sexual, violento ni ofensivo. No inventes resultados ni premios.`;
+El jugador se llama ${P.apodo} y tiene ${P.age} años en el juego y juega en ${P.club}. Respondé en español rioplatense, máximo 2 frases, como un mensaje real. Empezá con el nombre de quien escribe y dos puntos. Nada sexual, violento ni ofensivo. No inventes resultados ni premios.`;
  toast(nom+' está escribiendo…');
  let t;
- try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',
+ try{const r=await fetch(PROXY||'https://api.groq.com/openai/v1/chat/completions',{method:'POST',
    headers:{'Content-Type':'application/json',Authorization:'Bearer '+claveIA()},
    body:JSON.stringify({model:'openai/gpt-oss-120b',reasoning_effort:'low',include_reasoning:false,max_completion_tokens:600,messages:[{role:'system',content:sistema},...historial]})});
   if(!r.ok)throw r.status;
   t=(await r.json()).choices[0].message.content.trim();if(!t)throw 0}
- catch(e){t=fijo;toast(e===401?'La clave no funciona':e===429?'Llegaste al límite gratis, probá más tarde':'La IA no respondió')}
+ catch(e){t=fijo;toast(e===401?'La clave no funciona':e===429?'Llegaste al límite gratis, probá más tarde':e===0?'La IA respondió vacío':typeof e==='number'?'La IA falló, error '+e:'No se pudo conectar: abrilo en el navegador con internet')}
  const m=t.match(/^([^:\n]{1,30}):\s*([\s\S]+)$/);
  msj(k,m?m[1].replace(/\*/g,''):nom,m?m[2]:t);save();
  const inp=document.getElementById('msj');
  if(CHAT===k&&inp){const v=inp.value;hogar('wa');const n=document.getElementById('msj');if(n)n.value=v}}
 function enviar(e){e.preventDefault();const t=document.getElementById('msj').value.trim();if(!t)return;
  const q=t.toLowerCase();
+ if(CHAT==='dt'&&/capit/.test(q)){mio(t);const falta=reqCap().filter(x=>!x[1]).map(x=>x[0]);
+  wa('DT',P.cap?'Ya llevás la cinta. Cuidala.':falta.length?'Todavía no. Te falta: '+falta.join(', ')+'.':'Cumplís con todo. Seguí así, que la cinta está cerca.');return hogar('wa')}
  if(CHAT==='dt'){const k=/titular/.test(q)?'tit':/penal/.test(q)?'pen':/libre/.test(q)?'tl':null;
   if(k&&P.flags.pedido!==P.temporada*100+P.fecha)return pedirDT(k,t)}
  mio(t);const r=CHAT==='dt'&&/gracias/.test(q)?'De nada. Ahora demostralo en la cancha.':pick(CHATS[CHAT][4]),con=r.includes(': '),de=con?r.split(': ')[0]:nombreChat(CHAT);
@@ -1987,7 +2008,7 @@ let PULSO_TAB=0;
 const pIco=d=>`<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 function pulsoHTML(){
  const r=P.ult.at(-1),ap=esc(P.apodo),club_=esc(P.club),tag=ap.replace(/\s/g,''),base=P.temporada*31+P.fecha*7+P.st.goles,el=l=>l[base%l.length],S=Math.max(P.seg,100);
- const mios=(P.tw||[]).map(x=>({n:ap,u:tag.toLowerCase()+'_'+P.num,t:esc(x.t),l:x.l,yo:1,h:'ahora'}));
+ const mios=(P.tw||[]).map(x=>({n:ap,u:tag.toLowerCase()+'_'+P.num,t:esc(x.t),re:(x.r||[]).map(([u,c])=>`<b>@${esc(u)}</b> ${esc(c)}`).join('<br>'),l:x.l,yo:1,h:'ahora'}));
  const gente=r===undefined?[['Cantera al Día','cantera_al_dia',`Ojo con ${ap}, el pibe nuevo de ${club_}.`]]
   :r>=75?[['Hincha Fiel','hincha_fiel',el([`Lo de ${ap} es una locura 🔥`,`Pónganle estatua a ${ap} ya`,`${ap} juega a otra cosa`])],['Barra y Bombo','barra_y_bombo',el(['Que no lo vendan, por favor','El domingo vamos todos a verlo'])]]
   :r>=45?[['El Colo','el_colo_92',el([`${ap} cumplió, pero puede más`,`Partido correcto de ${ap}`])]]
@@ -1996,12 +2017,12 @@ function pulsoHTML(){
  const posts=[...mios,...(PULSO_TAB?medios:[...gente,...medios.slice(0,1)]).map(([n,u,t],i)=>({n,u,t,l:Math.round(S*(.3-i*.05))+12,h:(i+1)*7+' min'}))];
  return`<div class="cabpulso"><div class="row sp"><button onclick="hogar('cel')" aria-label="Volver">←</button><b>Pulso</b><span></span></div><div class="pest">${['Para vos','Noticias'].map((n,i)=>`<button class="${PULSO_TAB===i?'sel':''}" onclick="PULSO_TAB=${i};hogar()">${n}</button>`).join('')}</div></div>
  <div class="muro"><div class="tend">Tendencia · <b>#${tag}</b> · ${Math.round(S*(r>=75?1.8:.6)).toLocaleString('es-UY')} publicaciones</div>
- ${posts.map(p=>`<article><i style="background:hsl(${[...p.u].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360} 55% 45%)">${p.yo?face(42):p.n[0]}</i><div><div class="quien"><b>${p.n}</b> <span>@${p.u} · ${p.h}</span></div><p>${p.t}</p><div class="acc"><span>${pIco('<path d="M4 5h16v11H11l-5 4v-4H4z"/>')}${Math.round(p.l/12)}</span><span>${pIco('<path d="M5 12V8h13l-3-3M19 12v4H6l3 3"/>')}${Math.round(p.l/5)}</span><button class="${(P.likes||{})[p.t]?'on':''}" data-t="${p.t.replace(/"/g,'&quot;')}" onclick="gustar(this.dataset.t)">${pIco('<path d="M12 20S3 15 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 15 12 20 12 20z"/>')}${p.l+((P.likes||{})[p.t]?1:0)}</button></div></div></article>`).join('')}</div>
+ ${posts.map(p=>`<article><i style="background:hsl(${[...p.u].reduce((a,c)=>a+c.charCodeAt(0),0)*7%360} 55% 45%)">${p.yo?face(42):p.n[0]}</i><div><div class="quien"><b>${p.n}</b> <span>@${p.u} · ${p.h}</span></div><p>${p.t}</p>${p.re?`<p><small>${p.re}</small></p>`:''}<div class="acc"><span>${pIco('<path d="M4 5h16v11H11l-5 4v-4H4z"/>')}${Math.round(p.l/12)}</span><span>${pIco('<path d="M5 12V8h13l-3-3M19 12v4H6l3 3"/>')}${Math.round(p.l/5)}</span><button class="${(P.likes||{})[p.t]?'on':''}" data-t="${p.t.replace(/"/g,'&quot;')}" onclick="gustar(this.dataset.t)">${pIco('<path d="M12 20S3 15 3 8.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 9 1.500C21 15 12 20 12 20z"/>')}${p.l+((P.likes||{})[p.t]?1:0)}</button></div></div></article>`).join('')}</div>
  <form class="escribir" onsubmit="publicar(event)"><input id="tw" maxlength="140" placeholder="¿Qué está pasando?" autocomplete="off"><button aria-label="Publicar">➤</button></form>`}
 function gustar(t){t=document.createElement('textarea').appendChild(document.createTextNode(t)).textContent;P.likes=P.likes||{};const k=[...document.querySelectorAll('.acc button')].find(b=>b.dataset.t===t);if(!k)return;P.likes[t]=!P.likes[t];hogar()}
 function publicar(e){e.preventDefault();const t=document.getElementById('tw').value.trim();if(!t)return;
  const s=P.temporada*100+P.fecha;if(P.flags.tw===s)return toast('Ya publicaste esta semana');P.flags.tw=s;
- const g=Math.round(15+P.seg*.02);P.tw=[{t,l:Math.round(P.seg*.2)+5},...(P.tw||[])].slice(0,6);P.seg+=g;hogar()}
+ const g=Math.round(15+P.seg*.02);P.tw=[{t,l:Math.round(P.seg*.2)+5},...(P.tw||[])].slice(0,6);P.seg+=g;hogar();const x=P.tw[0];comentarIA('Twitter',t,3).then(c=>{if(!c||!c.length)return;x.r=c;save();if(document.querySelector('.cabpulso'))hogar()})}
 function mailHTML(){
  const of=P.wa.map((m,i)=>m.oferta?`<div class="msg"><b>${esc(m.de)}</b><div>${esc(m.t)}</div><button class="w p" onclick="verOferta(${i})">Ver oferta</button></div>`:'').join('');
  return of+`<div class="msg"><b>${esc(P.club)} · Administración</b><div>Tu sueldo semanal es de ${money(P.sueldo)}. Bonos: gol ${money(P.bonos.gol)}, asistencia ${money(P.bonos.asist)}.</div></div><div class="msg"><b>Cuerpo técnico</b><div>Tu próximo objetivo: ${esc(objetivo().t.toLowerCase())}. ${esc(objetivo().d)}</div></div>`+(of?'':'<p class="mute">Sin ofertas de otros clubes por ahora.</p>')}
@@ -2080,7 +2101,7 @@ function postear(k){const s=P.temporada*100+P.fecha;if(P.flags.post===s)return t
  if(k==='entreno')P.pers.fiesta=clamp(P.pers.fiesta-4);
  P.posts.unshift({k,t:{botines:'Nuevas armas 👟',entreno:'Sin descanso 💪',auto:'Paseíto 🚗',noche:'Noche de amigos 🌙'}[k],auto:k==='auto'?P.autos.at(-1).c:null,likes:Math.round(P.seg*rnd(.15,.5)),fan:pick(['la_tia_del_5','hincha_fiel','el_colo_92','barra_y_bombo','vecina.marta']),
   com:pick(hot?['¡Sos un crack!','Ídolo, no te vayas más','Qué partidazo, por favor']:['Menos fotos y más goles 😅','Dale que vos podés','¿Y el gol para cuándo?'])});
- P.posts=P.posts.slice(0,12);VER_FOTO=0;hogar('ig')}
+ P.posts=P.posts.slice(0,12);VER_FOTO=0;hogar('ig');const p=P.posts[0];comentarIA('Instagram',p.t,1).then(c=>{if(!c||!c.length)return;[p.fan,p.com]=c[0];save();if(document.querySelector('.fono.fotos'))hogar('ig')})}
 function responder(i,k){P.posts[i].resp=['¡Gracias por el aguante! 🙌','Anotá, que el domingo te lo dedico 😏','Ya me van a pedir autógrafo'][k];
  const e=[[2,-5,0],[1,0,7],[-3,8,3]][k];P.rel.fans=clamp(P.rel.fans+e[0]);P.pers.ego=clamp(P.pers.ego+e[1]);P.pers.picante=clamp(P.pers.picante+e[2]);P.seg+=k?60:25;hogar('ig')}
 function semana(k){P.flags.semana=P.temporada*100+P.fecha;
