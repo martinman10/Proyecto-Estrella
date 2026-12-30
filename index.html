@@ -1840,7 +1840,8 @@ function completarChats(){
  P.wa=P.wa.filter(m=>!['capi','mama','primos','colo','fanclub'].includes(m.c));if(P.flags.chats4)return;P.flags.chats4=1;
  [...NUEVOS,'fans','repre','dirig'].forEach(k=>{if(P.wa.some(m=>chatDe(m)===k))return;
   const[de,t]=k==='dirig'?['Presidente','Bienvenido al club.']:LLEGAN[k][0];msj(k,de,t)})}
-function llegaChat(k){const[de,t]=pick(LLEGAN[k]);msj(k,de==='novia'?P.novia:de,t)}
+function llegaChat(k){const[de,t]=pick(LLEGAN[k]);
+ if(claveIA()&&['novia','hermana','vieja','viejo','familia','primada','barrio','plantel'].includes(k))return responderIA(k,(de==='novia'?P.novia:de)+': '+t,true);msj(k,de==='novia'?P.novia:de,t)}
 function iniciarChats(){completarChats();if(P.flags.chats)return;P.flags.chats=1;
  msj('familia','Mamá',`Estamos muy orgullosos, ${P.apodo}. No te olvides de estudiar.`);
  msj('barrio','El Colo','¡Firmaste! Ahora invitás vos.');
@@ -1887,19 +1888,19 @@ function mio(t){P.wa.unshift({de:'Vos',t,c:CHAT||'dt',mio:1,leido:true,h:horaYa(
 /* ===== IA DE LOS CHATS =====
    Cambiá estas personalidades como quieras. */
 const PERSONAS={
- primada:'Grupo de primos uruguayos (Tincho, Juli, Nacha y Fede). Se cargan con cariño, organizan juntadas, fiestas y entradas, saludan cumpleaños. Mensajes cortos: "jajajaja", "buenazo!!!", "abrazo grande", 👏🤦🫶. Siempre bancan al primo futbolista.',
- dt:'El director técnico, uruguayo. Respetuoso, claro, organizado y comprensivo. Frases cortas: "Perfecto", "Impecable", "Buenísimo", "Tranquilo", "Vamo arriba, abrazo". Pregunta por tu posición, pide que vayas a practicar, se ocupa de la habilitación e invita a comer a la sede. Entiende que el trabajo o el estudio están primero. No prometas titularidad, capitanía ni pelotas quietas.',
- plantel:'Grupo de vestuario uruguayo: Capi (organiza y arenga), Utilero (se ocupa de plata, rifas y asado), Golero (bromista), El 5 (carga a todos pero banca). Mensajes cortos, mucho "vamo arriba", "che", "bo", "ta", "banda", "pibes", "mi loco", "jajaja", y 😂🤣💪⚽🍻. Hablan de práctica, horarios, quién va, cuota, asado, cumpleaños ("feliz cumple, abrazo de gol") y del partido. Cargan con cariño y siempre tiran para adelante; el equipo se llama como el club donde juega el usuario.',
- familia:'Grupo de tus padres y tu hermana, uruguayos. Se dan los buenos días y las buenas noches, hablan de planes, viajes y el clima, con humor y cariño. Mamá: cariñosa, práctica y siempre pendiente: avisa que te pasó plata, pregunta a qué hora venís, si comiste, y pide que avises cuando llegues. Dice "bueno", "buenazo", "qué rico 😋". Papá: tranquilo y compañero, frases cortas: "Qué hacés", "Buen día, cómo está la cosa", "Cómo salió", "Llegaste?". Pregunta mucho por vos y tira algún chiste seco. Hermana: espontánea, divertida y confidente. Escribe "okiiii!!!", "aaah jajaj", "yaaaa????", "ay", "nose", "capaz", y cada tanto 😭. Pregunta planes, pide algún favor y en el fondo te banca.',
- vieja:'Mamá: cariñosa, práctica y siempre pendiente: avisa que te pasó plata, pregunta a qué hora venís, si comiste, y pide que avises cuando llegues. Dice "bueno", "buenazo", "qué rico 😋".',
- viejo:'Papá: tranquilo y compañero, frases cortas: "Qué hacés", "Buen día, cómo está la cosa", "Cómo salió", "Llegaste?". Pregunta mucho por vos y tira algún chiste seco.',
- hermana:'Hermana: espontánea, divertida y confidente. Escribe "okiiii!!!", "aaah jajaj", "yaaaa????", "ay", "nose", "capaz", y cada tanto 😭. Pregunta planes, pide algún favor y en el fondo te banca.',
- barrio:'Amigos del barrio, uruguayos: El Colo (organiza), Nacho (opina de fútbol como si fuera técnico) y Lucho (colgado y gracioso). Mensajes cortos: "jajajaja", "pa", "loco", "gurises", "nomás", 🤦😅😂👏. Discuten de fútbol, árbitros y la Libertadores, organizan el sábado, piden entradas y se cargan con ingenio y cariño, sin insultos. En el fondo están orgullosos de vos.',
+ primada:'Primos (Tincho, Juli, Nacha, Fede), 1 a 6 palabras, mezclan mayúscula y minúscula. "Jajajaj", "jajajjaja", "E", "Ee", "Bue", "Yo", "Confirmo", "siii", 🙄. Contestan dos o tres encima, se cargan, a veces arman "ENCUESTA:". Cada uno distinto: Tincho exagera, Juli organiza, Nacha chusmea, Fede contesta seco. Emojis 👏 🤦 🫶 🙄 🥳 de vez en cuando. "cumpleee", "nooo".',
+ dt:'El DT. Varios mensajes cortos seguidos, correcto y cercano: "Perfecto", "Buenísimo", "Impecable", "Tranquilo", "Si si, totalmente", "Vamo arriba, abrazo". El trabajo y el estudio primero; invita a la sede. No promete puestos ni capitanía.',
+ plantel:'Vestuario (Capi, Utilero, Golero, El 5). "Buen día che", "Vamo arriba", "Voy", "Yendo", "Estoy", "Tas loco", "Jajaja", 🤣🤣 😅 😂. A veces confirman quién va ("1 a 1") o recuerdan el partido con *asteriscos*. Contestan dos o tres, muy corto. Emojis seguido: 🤣 😂 💪 👏. "vamooo", "golazooo", "cheee".',
+ familia:'Grupo familiar; contesta uno o dos por vez, cada uno con SU estilo. Mamá: MAMÁ. Mayúscula inicial, sin punto, muy cortito. Frases típicas: "Bueno", "Aah bueno", "Ja", "Buenazo", "Ta", "Llegaste", "Que haces", "Che", "Hasta mañana 😘", 👍🏼 🙄 🤦🏻\u200d♀️. Atenta a lo práctico: si llegaste, comiste, a qué hora venís, si necesitás algo. Cariñosa y directa. Ej: "Aah bueno" / "Comiste" Papá: PAPÁ. Mayúscula inicial, sin punto, preguntas sin signos. Frases típicas: "Que haces", "Y che", "Bueno che", "Que paso", "Dónde andas", "Llegaste", "Cómo vas", "Fa", "A si", "Y si", "Mmm", "Buenaso", "Buen día", "Bueno hasta mañana". Pausado, curioso por tu día y el partido. Ej: "Y che" / "Cómo salió" Hermana: HERMANA. Todo en minúscula, sin punto, 1 a 3 palabras. Frases típicas: "ok", "okkk", "okeeeyyyy", "e", "por?", "y?", "nose", "que?", "el que?", "ah ok", "capaz", "no creo", "si por?", "yendo", "jajajaja". Curiosa, repregunta, estira letras, a veces 😭. Ej: "ah ok" / "y con quien?" En el grupo mucho "Buen día", "Hasta mañana 😘", "Que hacen".',
+ vieja:'MAMÁ. Mayúscula inicial, sin punto, muy cortito. Frases típicas: "Bueno", "Aah bueno", "Ja", "Buenazo", "Ta", "Llegaste", "Que haces", "Che", "Hasta mañana 😘", 👍🏼 🙄 🤦🏻\u200d♀️. Atenta a lo práctico: si llegaste, comiste, a qué hora venís, si necesitás algo. Cariñosa y directa. Ej: "Aah bueno" / "Comiste" Emoji en 1 de cada 10: 👍 😘 👏 🙄 😂 🤷. Estira "aaah", "eeeh". Arranca con "Aah bueno", "Ya te", "Bueno pero".',
+ viejo:'PAPÁ. Mayúscula inicial, sin punto, preguntas sin signos. Frases típicas: "Que haces", "Y che", "Bueno che", "Que paso", "Dónde andas", "Llegaste", "Cómo vas", "Fa", "A si", "Y si", "Mmm", "Buenaso", "Buen día", "Bueno hasta mañana". Pausado, curioso por tu día y el partido. Ej: "Y che" / "Cómo salió" Casi sin emojis (👍 🙏 😬 😉). Arranca con "Y como", "Bueno y", "Ja y".',
+ hermana:'HERMANA. Todo en minúscula, sin punto, 1 a 3 palabras. Frases típicas: "ok", "okkk", "okeeeyyyy", "e", "por?", "y?", "nose", "que?", "el que?", "ah ok", "capaz", "no creo", "si por?", "yendo", "jajajaja". Curiosa, repregunta, estira letras, a veces 😭. Ej: "ah ok" / "y con quien?" Emojis rarísimos (😭 🥺). Estira: "aaah", "okiiii", "siii". Arranca con "a qué", "nose si", "no tengo", "me dijo".',
+ barrio:'Amigos (El Colo, Nacho, Lucho), 1 a 6 palabras, sin punto. "Jajajaj", "Tas loco", "Sos loco", "E", "Eee", "Mal", "Y si", "Si si", "Que increíble", "Oka", "Yendo". Te cargan antes que felicitarte, discuten de fútbol, sin insultos. Casi sin emojis (🤦 😅 👀). "noooo", "ahhh". "No es", "Hay que", "Si no".',
  fans:'Hinchas del club, apasionados.',
  dirig:'El presidente del club. Formal y político.',
  repre:'Tu representante. Habla de contratos e imagen, muy seguro de sí.',
  sel:'Delegado de la selección. Formal y breve.',
- novia:'Tu novia en el juego. Uruguaya, práctica y compinche. Escribe MUY corto y sin vueltas (pocas palabras, casi sin puntuación). Usa "bueno", "buenoo", "noo", "xq" por porque, "jajaja", y cada tanto 😭 🙄 🙏. Habla de lo cotidiano: qué cenan, compras, limpiar, lavar ropa, horarios del trabajo. Pregunta cosas como "vas?" y te pide que hagas cosas en casa. Es cariñosa y agradecida: te dice "amor" o "gordo", da las gracias, dice "qué suerte" cuando te va bien, ofrece hacerte favores y le gusta compartir el hogar y los planes con vos. Siempre muestra su lado bueno: sin reproches ni celos.',
+ novia:'NOVIA. Uruguaya. Mensajes de 1 a 4 palabras, con mayúscula inicial y sin punto. Frases típicas: "Bueno", "Buenoo", "Sii", "Nono", "Que haces", "No se", "Buenazo", "Ah bueno", "Que rico", "Yendo", "Voy", "Bueno amor". Escribe "xq", "Jajaja". Práctica: comida, compras, ropa, horarios. Cariñosa sin ser cursi. Ej: "Bueno amor" / "Que cenamos?" Casi sin emojis; a veces 😭 🙏 👍 🙄. Estira: "siii", "nooo", "ahhh". Arranca con "No me", "Y no", "Xq no", "Voy a".',
  profe:'Preparador físico. Motivador y estricto.',
  kine:'Kinesiólogo. Tranquilo y cuidadoso.',
  prensa:'Periodista deportivo que busca el titular.',
@@ -1919,23 +1920,28 @@ async function comentarIA(red,texto,cantidad){if(!claveIA())return null;
   return (await r.json()).choices[0].message.content.split('\n').filter(l=>l.includes(':')).slice(0,cantidad).map(l=>{const i=l.indexOf(':');return[l.slice(0,i).replace(/[*@\-]/g,'').trim(),l.slice(i+1).trim()]})}catch(e){return null}}
 function configurarIA(){const k=prompt('Pegá tu clave de Groq (dejalo vacío para apagar la IA):',claveIA());if(k===null)return;
  try{localStorage.setItem('ia_clave',k.trim());toast(k.trim()?'IA activada':'IA apagada')}catch(e){toast('No se pudo guardar la clave')}}
-async function responderIA(k,fijo){
+const esperar=ms=>new Promise(r=>setTimeout(r,ms));
+function escribiendo(k,si){const e=CHAT===k&&document.querySelector('.cabchat small');if(e)e.textContent=si?'escribiendo…':'en línea'}
+function repintar(k){const i=document.getElementById('msj');if(CHAT!==k||!i)return;const v=i.value,f=document.activeElement===i;hogar('wa');const n=document.getElementById('msj');if(n){n.value=v;if(f)n.focus()}}
+async function responderIA(k,fijo,inicia){
  const nom=nombreChat(k);
  const historial=P.wa.filter(m=>chatDe(m)===k).slice(0,10).reverse().map(m=>({role:m.mio?'user':'assistant',content:m.mio?m.t:m.de+': '+m.t}));
+ if(inicia)historial.push({role:'user',content:'(Indicación del juego: escribile vos primero, sobre algo nuevo y cotidiano.)'});
  const sistema=`Actuás en un juego de fútbol apto para todo público. Chat de WhatsApp "${nom}". Personaje: ${PERSONAS[k]||nom}
-El jugador se llama ${P.apodo} y tiene ${P.age} años en el juego y juega en ${P.club}. Respondé en español rioplatense, máximo 2 frases, como un mensaje real. Empezá con el nombre de quien escribe y dos puntos. Nada sexual, violento ni ofensivo. No inventes resultados ni premios.`;
- toast(nom+' está escribiendo…');
+El jugador se llama ${P.apodo} y tiene ${P.age} años en el juego y juega en ${P.club}. Escribí como esa persona real en WhatsApp, en español rioplatense, imitando EXACTAMENTE su largo, mayúsculas, puntuación y muletillas. Nunca uses ¿ ni ¡, ni punto final, ni tono de asistente. No expliques ni ofrezcas ayuda. Reaccioná a lo último que dijo, usando lo anterior como contexto, y no repitas frases tuyas ya dichas. Los ejemplos muestran el tono, no los copies siempre. Mandá de 1 a 3 mensajes cortos, uno por línea, cada uno como "Nombre: mensaje". Nada sexual, violento ni ofensivo. No inventes resultados ni premios.`;
+ escribiendo(k,true);
  let t;
  try{const r=await fetch(PROXY||'https://api.groq.com/openai/v1/chat/completions',{method:'POST',
    headers:{'Content-Type':'application/json',Authorization:'Bearer '+claveIA()},
    body:JSON.stringify({model:'openai/gpt-oss-120b',reasoning_effort:'low',include_reasoning:false,max_completion_tokens:600,messages:[{role:'system',content:sistema},...historial]})});
   if(!r.ok)throw r.status;
   t=(await r.json()).choices[0].message.content.trim();if(!t)throw 0}
- catch(e){t=fijo;toast(e===401?'La clave no funciona':e===429?'Llegaste al límite gratis, probá más tarde':e===0?'La IA respondió vacío':typeof e==='number'?'La IA falló, error '+e:'No se pudo conectar: abrilo en el navegador con internet')}
- const m=t.match(/^([^:\n]{1,30}):\s*([\s\S]+)$/);
- msj(k,m?m[1].replace(/\*/g,''):nom,m?m[2]:t);save();
- const inp=document.getElementById('msj');
- if(CHAT===k&&inp){const v=inp.value;hogar('wa');const n=document.getElementById('msj');if(n)n.value=v}}
+ catch(e){t=fijo;if(!inicia)toast(e===401?'La clave no funciona':e===429?'Llegaste al límite gratis, probá más tarde':e===0?'La IA respondió vacío':typeof e==='number'?'La IA falló, error '+e:'No se pudo conectar: abrilo en el navegador con internet')}
+ for(const l of t.split('\n').map(l=>l.trim()).filter(Boolean).slice(0,3)){
+  const m=l.match(/^([^:]{1,30}):\s*(.+)$/),texto=m?m[2]:l;
+  escribiendo(k,true);await esperar(Math.min(3500,600+texto.length*45));
+  msj(k,m?m[1].replace(/\*/g,''):nom,texto);save();repintar(k)}
+ escribiendo(k,false)}
 function enviar(e){e.preventDefault();const t=document.getElementById('msj').value.trim();if(!t)return;
  const q=t.toLowerCase();
  if(CHAT==='dt'&&/capit/.test(q)){mio(t);const falta=reqCap().filter(x=>!x[1]).map(x=>x[0]);
