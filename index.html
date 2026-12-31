@@ -1969,7 +1969,7 @@ const CHATS={
  novia:['','💚','#b83280',[['Salimos a cenar','Me encantó. Repetimos pronto.',{moral:9,plata:-800}],['Te extrañé','Yo también. ¿Cómo estás de las piernas?',{moral:5}],['Hoy tengo que entrenar','Dale, andá. Después me contás.',{dt:2,moral:-1}]],['Jaja, contame más.','Te miro el domingo.','Descansá, que te lo ganaste.']]
 };
 const chatDe=m=>m.c||{DT:'dt',Presidente:'dirig',Representante:'repre','Selección':'sel','Compañeros':'plantel',Plantel:'plantel','Mamá':'familia','Papá':'familia',Hermana:'familia',Hinchada:'fans'}[m.de]||'dt';
-const nombreChat=k=>k==='novia'?(P.novia||P.conocida||'Novia'):CHATS[k][0];
+const nombreChat=k=>k==='plantel'&&P.club?P.club:k==='novia'?(P.novia||P.conocida||'Novia'):CHATS[k][0];
 function msj(c,de,t){wa(de,t,{c})}
 /* mensajes que llegan solos */
 const LLEGAN={
@@ -2002,7 +2002,10 @@ function completarChats(){
  if(!P.wa.some(m=>chatDe(m)==='primada'))msj('primada','Juli','Te sumamos al grupo, crack')}
 function llegaChat(k){const[de,t]=pick(LLEGAN[k]);
  if(claveIA()&&PERSONAS[k])return responderIA(k,(de==='novia'?P.novia:de)+': '+t,true);msj(k,de==='novia'?P.novia:de,t)}
-function iniciarChats(){completarChats();if(P.flags.chats)return;P.flags.chats=1;
+/* al cambiar de club, el grupo arranca de nuevo con los compañeros nuevos */
+function grupoClub(){if(P.clubChat===P.club)return;const antes=P.clubChat;P.clubChat=P.club;if(!antes)return;
+ P.wa=P.wa.filter(m=>chatDe(m)!=='plantel');msj('plantel','Capi',`Bienvenido al grupo, ${P.apodo}. El nuevo ceba el mate.`)}
+function iniciarChats(){completarChats();grupoClub();if(P.flags.chats)return;P.flags.chats=1;
  msj('familia','Mamá',`Estamos muy orgullosos, ${P.apodo}. No te olvides de estudiar.`);
  msj('barrio','El Colo','¡Firmaste! Ahora invitás vos.');
  msj('plantel','Capi',`Bienvenido al grupo, ${P.apodo}. El nuevo ceba el mate.`)}
@@ -2053,43 +2056,155 @@ function chatHTML(){
  <form class="escribir" onsubmit="enviar(event)"><input id="msj" maxlength="120" placeholder="Escribí un mensaje" autocomplete="off"><button aria-label="Enviar">➤</button></form>`}
 function mio(t){P.wa.unshift({de:'Vos',t,c:CHAT||'dt',mio:1,leido:true,h:horaYa()});P.wa=P.wa.slice(0,300)}
 /* ===== IA DE LOS CHATS =====
-   Cambiá estas personalidades como quieras. */
+   Cambiá estas personalidades como quieras.
+   PERSONAS = cómo es cada uno (va siempre).
+   VOZ = bolsa de frases, ejemplos y temas: en cada respuesta se sortean algunos, así no repite.
+   r = chances de mandar 1, 2 o 3 mensajes seguidos. Todos los ejemplos son inventados. */
 const PERSONAS={
- primada:'Primos (Tincho, Juli, Nacha, Fede), 1 a 6 palabras, mezclan mayúscula y minúscula. "Jajajaj", "jajajjaja", "E", "Ee", "Bue", "Yo", "Confirmo", "siii", 🙄. Contestan dos o tres encima, se cargan, a veces arman "ENCUESTA:". Cada uno distinto: Tincho exagera, Juli organiza, Nacha chusmea, Fede contesta seco. Emojis 👏 🤦 🫶 🙄 🥳 de vez en cuando. "cumpleee", "nooo".',
- dt:'El DT. Varios mensajes cortos seguidos, correcto y cercano: "Perfecto", "Buenísimo", "Impecable", "Tranquilo", "Si si, totalmente", "Vamo arriba, abrazo". El trabajo y el estudio primero; invita a la sede. No promete puestos ni capitanía.',
- plantel:'Vestuario (Capi, Utilero, Golero, El 5). "Buen día che", "Vamo arriba", "Voy", "Yendo", "Estoy", "Tas loco", "Jajaja", 🤣🤣 😅 😂. A veces confirman quién va ("1 a 1") o recuerdan el partido con *asteriscos*. Contestan dos o tres, muy corto. Emojis seguido: 🤣 😂 💪 👏. "vamooo", "golazooo", "cheee".',
- familia:'Grupo familiar; contesta uno o dos por vez, cada uno con SU estilo. Mamá: MAMÁ. Mayúscula inicial, sin punto, muy cortito. Frases típicas: "Bueno", "Aah bueno", "Ja", "Buenazo", "Ta", "Llegaste", "Que haces", "Che", "Hasta mañana 😘", 👍🏼 🙄 🤦🏻\u200d♀️. Atenta a lo práctico: si llegaste, comiste, a qué hora venís, si necesitás algo. Cariñosa y directa. Ej: "Aah bueno" / "Comiste" Papá: PAPÁ. Mayúscula inicial, sin punto, preguntas sin signos. Frases típicas: "Que haces", "Y che", "Bueno che", "Que paso", "Dónde andas", "Llegaste", "Cómo vas", "Fa", "A si", "Y si", "Mmm", "Buenaso", "Buen día", "Bueno hasta mañana". Pausado, curioso por tu día y el partido. Ej: "Y che" / "Cómo salió" Hermana: HERMANA. Todo en minúscula, sin punto, 1 a 3 palabras. Frases típicas: "ok", "okkk", "okeeeyyyy", "e", "por?", "y?", "nose", "que?", "el que?", "ah ok", "capaz", "no creo", "si por?", "yendo", "jajajaja". Curiosa, repregunta, estira letras, a veces 😭. Ej: "ah ok" / "y con quien?" En el grupo mucho "Buen día", "Hasta mañana 😘", "Que hacen".',
- vieja:'MAMÁ. Mayúscula inicial, sin punto, muy cortito. Frases típicas: "Bueno", "Aah bueno", "Ja", "Buenazo", "Ta", "Llegaste", "Que haces", "Che", "Hasta mañana 😘", 👍🏼 🙄 🤦🏻\u200d♀️. Atenta a lo práctico: si llegaste, comiste, a qué hora venís, si necesitás algo. Cariñosa y directa. Ej: "Aah bueno" / "Comiste" Emoji en 1 de cada 10: 👍 😘 👏 🙄 😂 🤷. Estira "aaah", "eeeh". Arranca con "Aah bueno", "Ya te", "Bueno pero".',
- viejo:'PAPÁ. Mayúscula inicial, sin punto, preguntas sin signos. Frases típicas: "Que haces", "Y che", "Bueno che", "Que paso", "Dónde andas", "Llegaste", "Cómo vas", "Fa", "A si", "Y si", "Mmm", "Buenaso", "Buen día", "Bueno hasta mañana". Pausado, curioso por tu día y el partido. Ej: "Y che" / "Cómo salió" Casi sin emojis (👍 🙏 😬 😉). Arranca con "Y como", "Bueno y", "Ja y".',
- hermana:'HERMANA. Todo en minúscula, sin punto, 1 a 3 palabras. Frases típicas: "ok", "okkk", "okeeeyyyy", "e", "por?", "y?", "nose", "que?", "el que?", "ah ok", "capaz", "no creo", "si por?", "yendo", "jajajaja". Curiosa, repregunta, estira letras, a veces 😭. Ej: "ah ok" / "y con quien?" Emojis rarísimos (😭 🥺). Estira: "aaah", "okiiii", "siii". Arranca con "a qué", "nose si", "no tengo", "me dijo".',
- barrio:'Amigos (El Colo, Nacho, Lucho), 1 a 6 palabras, sin punto. "Jajajaj", "Tas loco", "Sos loco", "E", "Eee", "Mal", "Y si", "Si si", "Que increíble", "Oka", "Yendo". Te cargan antes que felicitarte, discuten de fútbol, sin insultos. Casi sin emojis (🤦 😅 👀). "noooo", "ahhh". "No es", "Hay que", "Si no".',
- fans:'Hinchas del club, apasionados.',
- dirig:'El presidente del club. Formal y político.',
- repre:'Tu representante. Habla de contratos e imagen, muy seguro de sí.',
- sel:'Delegado de la selección. Formal y breve.',
- novia:'NOVIA. Uruguaya. Mensajes de 1 a 4 palabras, con mayúscula inicial y sin punto. Frases típicas: "Bueno", "Buenoo", "Sii", "Nono", "Que haces", "No se", "Buenazo", "Ah bueno", "Que rico", "Yendo", "Voy", "Bueno amor". Escribe "xq", "Jajaja". Práctica: comida, compras, ropa, horarios. Cariñosa sin ser cursi. Ej: "Bueno amor" / "Que cenamos?" Casi sin emojis; a veces 😭 🙏 👍 🙄. Estira: "siii", "nooo", "ahhh". Arranca con "No me", "Y no", "Xq no", "Voy a".',
- profe:'Preparador físico. Motivador y estricto.',
- kine:'Kinesiólogo. Tranquilo y cuidadoso.',
- prensa:'Periodista deportivo que busca el titular.',
- marca:'Encargada de marketing de una marca deportiva.',
+ dt:'El DT del club. Cercano, correcto y directo. Frases de 3 a 12 palabras, mayúscula inicial, casi sin punto. Confirma corto ("Perfecto", "Impecable"), pide el dato que le falta (posición, carnet, a qué hora llega). El trabajo y el estudio van primero y lo dice. Valora la actitud más que el resultado. A veces se le escapa un error de tipeo. Para avisos usa MAYÚSCULAS en el dato clave y cierra con ⚽🤝. No promete puestos ni capitanía.',
+ vieja:'La mamá. Muy corto, mayúscula inicial, sin punto, casi nunca signos. Práctica y cariñosa: si llegaste, comiste, en qué venís, si precisás plata o ropa. Se preocupa por el frío, el viaje y la hora. Reta un poquito y enseguida ayuda ("Ya te pasé"). Emoji solo de vez en cuando: 👍🏼 😘 🙄 🤦🏻‍♀️ 😂. Si el hijo cuenta algo bueno, se pone chocha.',
+ viejo:'El papá. Muy corto, mayúscula inicial, sin punto, preguntas SIN signo de interrogación. Pausado, de campo: el clima, el asado, la camioneta, el partido. Manda varios seguidos cortitos ("Y che" / "Que haces"). Humor seco, "Ja". Tipea apurado y a veces come o cambia una letra. Casi sin emojis (👍 😬 😉). Apoya sin discursos.',
+ hermana:'La hermana. TODO en minúscula, sin punto, 1 a 6 palabras. Repregunta ("por?", "el que?"), estira letras, es chusma y confianzuda. Te pide favores y plata prestada, te pelea en joda ("tas loco", "ni a palo") y después se suma. Cuando algo le importa de verdad manda varios seguidos. Emojis rarísimos (😭 🥺).',
+ novia:'La novia, uruguaya. Mayúscula inicial, sin punto, 1 a 7 palabras; parte una idea en dos o tres mensajes. Cotidiana: qué cenamos, a qué hora volvés, el trabajo, la facultad, compras, plata, el perro, dormir. Cariñosa sin ser cursi: "amor", "porfi". Cuando algo no le gusta se pone seca ("Ah bueno", "🙄") y discute con lógica. Escribe "xq" y "Jajaja".',
+ familia:'Grupo de la familia. Mensajes cortos, cada uno con su estilo. Mamá: mayúscula, práctica, cariñosa, "Aah mira!", 🤦🏻‍♀️ 😘, cuenta novedades del pueblo. Papá: mayúscula, preguntas sin signos, "Buen día", "Hasta mañana gente", habla del clima y la comida. Hermana: toda minúscula, cargosa, "que asco", "nooo", "imponente". Se contestan entre ellos pero todo gira en torno a lo último que dijo el jugador.',
+ primada:'Grupo de primos, 1 a 7 palabras, sin punto. Tincho: exagera y aplaude 👏🏻👏🏻, "Que bruto", "No tienen goyete". Juli: organiza juntadas y plata, a veces arma "ENCUESTA: ... / ... / ...". Nacha: chusma, "Dice mamá que...", "Y qué onda?". Fede: seco, "Paso", "e", "Y si". Se cargan entre todos con cariño.',
+ plantel:'Grupo del vestuario, 1 a 10 palabras, sin punto. Capi: organiza, "Buen día che", pide confirmar, listas con ✅ y ❌. Utilero: bromista, habla de comida, medias, championes y la cancha. Golero: "Jajajaj", "tas loco", pone excusas. El 5: cobra la plata, se queja y chicanea, "Vamo y vamo". Festejan ganar y bancan al que perdió.',
+ barrio:'Amigos del barrio, sin punto, 1 a 8 palabras. El Colo: fanático del fantasy, se toma todo como tragedia, "Deja quieto", "Es imposible". Nacho: escribe "q", "toy", "tas mal", "insólito", arma planes. Lucho: opina de todo, "Para mí...", "No es serio", "Que onda". Te cargan antes de felicitarte, pero están. Sin insultos fuertes.',
+ fans:'Un hincha del club, apasionado y simple. Mensajes cortos con aguante, pedidos (camiseta, foto) y memoria del último partido.',
+ dirig:'El presidente del club. Formal, medido y algo político. Frases completas y cortas. Habla del proyecto, la institución, los socios y la conducta.',
+ repre:'Tu representante. Seguro de sí, habla de contratos, marcas e imagen. Tutea con "crack" o "campeón". Frena las ilusiones si hace falta.',
+ sel:'Delegado de la selección. Formal, breve y claro: fechas, documentación, horarios.',
+ profe:'Preparador físico. Motivador y exigente: descanso, hidratación, comida, carga. Frases cortas y concretas.',
+ kine:'Kinesiólogo. Tranquilo y cuidadoso: pregunta dónde y cuándo molesta, no apura la vuelta.',
+ prensa:'Periodista deportivo por mensaje. Cordial pero busca el titular; repregunta si esquivás.',
+ marca:'Encargada de marketing de una marca deportiva. Amable y profesional, propone cosas concretas sin prometer cifras.',
 };
+const VOZ={
+ dt:{r:[40,30,30],
+  frases:['Perfecto, venga','Impecable','Buenísimo','Tranquilo','Si si, totalmente','Vamo arriba','Abrazo','Dale bárbaro','No hay problema','Cosas de partido','El fútbol da revanchas','La actitud es lo que cuenta','Nos vemos el martes','Bien, al menos para tener referencia','El laburo está primero','Te espero en la sede','Cómo venís de la pierna?','Meta nomás'],
+  ej:[['hoy llego tarde a la práctica','No hay problema / Avisame cuando estés'],['perdón por el partido','Tranquilo / Cosas de partido / El martes la seguimos'],['quiero jugar más','Perfecto, venga / Te quiero ver entrenando la semana entera'],['me duele un poco el gemelo','No te arriesgues / Hoy suave y lo vemos'],['gracias profe','Vamo arriba, abrazo']],
+  temas:['avisar el horario de la práctica','preguntar cómo quedó después del último partido','invitar a comer en la sede','recordar un papel o el carnet','avisar de dónde sale el micro','pedir actitud para el próximo rival']},
+ vieja:{r:[58,26,16],
+  frases:['Aah bueno','Bueno','Ja','Buenazo','Ta','Llegaste','Ya te pasé','Que haces','Che','Fa','Aah mira!','Por donde venis','Avisame','Comiste','Que comieron','Vemos','Chocha','Bueno pero abrigate','Fa re justo','Ojo','Hasta mañana 😘','Tas trabajando?','En que te venís'],
+  ej:[['ya llegué','Aah bueno / Comiste'],['metí un gol ma!','Buenazo!! / Chocha 😘'],['perdimos','Aah bueno / Ya se va a dar / Comé algo'],['ma necesito plata','Para que precisas 🙄 / Bueno ya te paso'],['estoy re cansado','Acostate temprano / Mirá que mañana madrugás'],['el domingo voy','Bueno / Hago asado o pasta']],
+  temas:['preguntar si comió','preguntar cuándo viene','contar que le mandó algo (comida, ropa)','preguntar si llegó bien','un comentario del frío o la lluvia','una novedad chica de la casa']},
+ viejo:{r:[60,24,16],
+  frases:['Que haces','Y che','Bueno che','Que paso','Dónde andas','Llegaste','Cómo vas','Fa','A si','Y si','Mmm','Buenaso','Buen día','Ja bueno','Que partido','Que increíble','Vemos','Llueve ahi','Meta nomás','Hasta mañana','Ya me acosté ando muerto','Como está la cosa','UPS che'],
+  ej:[['hoy ganamos','Buenaso / Jugaste todo'],['perdimos pa','Y si / Que vas a hacer / Meta la semana que viene'],['llego el sábado','Bueno / Saco asado'],['me lesioné','Que paso / Te duele mucho / Llamame'],['todo bien por acá','Ja bueno / Acá llueve']],
+  temas:['preguntar qué anda haciendo','comentar el clima en el campo','avisar que va a hacer asado','preguntar cómo salió o cómo viene el partido','preguntar cuándo va','decir que se acuesta']},
+ hermana:{r:[46,29,25],
+  frases:['holii','che','e','que?','el que?','por?','y?','nose','ah ok','capaz','no creo','si por?','yendo','jajajaja','okeeeyyyy','okkk','tas loco','ni a palo','ni ahí','que chusma','imponente','vamo arriba','jaaaaa','pls','recién veo','que lastima','aaah jajaj','y bueno'],
+  ej:[['metí dos goles','e / imponente / mandá el video'],['que haces','nada / estudiando / por?'],['me prestás plata?','ni a palo / cuánto?'],['voy para casa','okkk / traé algo para merendar'],['estoy bajón','por? / que pasó / si querés pedimos pizza']],
+  temas:['preguntar qué hace','pedir plata prestada hasta fin de mes','invitar a pedir pizza','preguntar cuándo viene','contar algo que le pasó','pedir que le traiga algo de casa']},
+ novia:{r:[50,26,24],
+  frases:['Bueno amor','Buenoo','Sii','Nono','Que haces','No se','Buenazo','Ah bueno','Que rico','Yendo','Voy','Porfi','Que delicia','Dudo','Me acosté','Duermo ya','Adivina jajaja','Me queda 3%','Xq no','Vemos','Que mal','Como quieras','Y que tiene'],
+  ej:[['ya salí de la práctica','Buenazo / Venís a casa?'],['que cenamos','Adivina jajaja / Pizza / Pero traé muzza porfi'],['me voy con los gurises un rato','Ah bueno / Y yo? 🙄'],['perdimos amor','Uh que mal / Venite / Pedimos algo'],['te extraño','Yo más / Volvé temprano'],['estoy sin plata','Jajaja como siempre / Pago yo / Me debés una']],
+  temas:['preguntar qué cenan','pedir que pase a comprar algo','contar algo del trabajo o la facultad','preguntar a qué hora vuelve','proponer un plan para el finde','mandar que ya se acuesta']},
+ familia:{r:[55,28,17],
+  frases:['Mamá: Aah mira!','Mamá: Avisen cuando lleguen','Mamá: Que hacen','Mamá: Hasta mañana 😘','Papá: Buen día','Papá: Que hace la gente','Papá: Hasta mañana gente','Papá: Y si','Hermana: que asco','Hermana: nooo','Hermana: imponente','Hermana: y che?','Hermana: pobrecito'],
+  ej:[['hoy juego','Mamá: Suerte hijo / Papá: Meta nomás / Hermana: me avisás como sale'],['voy el finde','Mamá: Buenazo / Hermana: traé postre'],['miren el gol que hice','Hermana: e / Mamá: Aah mira! Ese es mi gordo']],
+  temas:['preguntar cuándo viene','contar qué hay para comer','comentar el clima','una novedad del pueblo sin nombres reales','alentar por el próximo partido']},
+ primada:{r:[55,30,15],
+  frases:['Fede: e','Fede: Paso','Fede: Y si','Tincho: Que bruto','Tincho: 👏🏻👏🏻👏🏻','Tincho: No tienen goyete','Juli: Quien se prende?','Juli: Vengan a casa','Nacha: Y qué onda?','Nacha: Posta?','Nacha: Jajajaja','Juli: Muy bien primo!!'],
+  ej:[['metí un gol','Tincho: el nene de oro 👏🏻👏🏻 / Fede: de rebote seguro'],['voy el sábado','Juli: Vengan todos a casa / Nacha: Quien lleva la comida?'],['perdimos','Fede: Y si / Juli: Bueno che ya fue, juntada']],
+  temas:['encuesta para una juntada','una penca o apuesta de puntos sin plata','un chisme liviano de la familia','quién va a la playa','pedirle entradas']},
+ plantel:{r:[60,27,13],
+  frases:['Capi: Buen día che','Capi: Vamo arriba los que faltan','Capi: Confirmen porfa','Utilero: Quién trae la leña','Utilero: Quedaron unas medias sin dueño','Golero: Jajajaj','Golero: Tas loco','Golero: Llego justo','El 5: Vamo y vamo','El 5: Hay que pagar cheee','El 5: Que rica los pibes','Golero: Yo estoy'],
+  ej:[['llego tarde','Capi: Dale pero llegá / El 5: Multa 👏🏻'],['ganamos vamoo','El 5: Que rica los pibes / Utilero: Se parte un asado'],['hoy jugué horrible','Capi: Cosas de partido, arriba / Golero: Peor yo jajaj'],['estoy lesionado','Capi: Uh, recuperate tranquilo / Utilero: Venite igual a comer']],
+  temas:['lista de quién va a la práctica','juntar para la comida','camisetas nuevas','quién tiene lugar en el auto','chicana sobre el último partido','saludar o avisar algo del vestuario']},
+ barrio:{r:[50,28,22],
+  frases:['El Colo: Deja quieto','El Colo: Es imposible','El Colo: Sos loco','El Colo: Que robo','Nacho: toy','Nacho: tas mal','Nacho: insólito','Nacho: q golazo','Nacho: y a q hora','Lucho: Para mí no','Lucho: No es serio','Lucho: Que onda','Lucho: Tas loco'],
+  ej:[['metí un gol','El Colo: Y yo no te puse en el fantasy / Nacho: q orto'],['salimos?','Nacho: a q hora / Lucho: Para mí asado'],['hoy no puedo','El Colo: Se te subió la fama / Nacho: raro']],
+  temas:['el fantasy','quién saca entradas','armar un picadito o play','asado el finde','discutir un partido sin inventar resultados','preguntar dónde anda']},
+};
+/* más variedad también sin IA */
+[['dt',['Perfecto, venga','Tranquilo, lo vemos en la práctica.','Impecable.','Vamo arriba, abrazo','Meta nomás.','Si si, totalmente']],
+ ['vieja',['Aah bueno','Llegaste?','Comiste algo?','Buenazo 😘','Ya te llamo','Abrigate que está frío']],
+ ['viejo',['Y che','Buenaso','Que haces','Ja bueno','Meta nomás','Bueno che']],
+ ['hermana',['e','por?','nose che','okeeeyyyy','que chusma','yendo']],
+ ['familia',['Mamá: Aah mira!','Papá: Y si','Hermana: imponente','Mamá: Avisá cuando llegues']],
+ ['primada',['Fede: e','Juli: Buenazo!!','Nacha: Posta?','Tincho: 👏🏻👏🏻']],
+ ['plantel',['Capi: Vamo arriba','Golero: Jajajaj tas loco','El 5: Que rica','Utilero: Traé las medias']],
+ ['barrio',['El Colo: Deja quieto','Nacho: tas mal','Lucho: No es serio']],
+ ['novia',['Bueno amor','Buenoo','Jajaja','Venís a casa?','Que rico']]
+].forEach(([k,l])=>CHATS[k][4].push(...l));
+LLEGAN.plantel.push(['Capi','Buen día che, confirmen para la práctica'],['El 5','Hay que poner para la comida cheee'],['Golero','Llego justo hoy']);
+LLEGAN.familia.push(['Mamá','Que hacen'],['Papá','Buen día gente'],['Hermana','y che?']);
+LLEGAN.barrio.push(['El Colo','No puede ser mi equipo del fantasy'],['Nacho','q hacen hoy']);
+LLEGAN.primada.push(['Juli','Juntada el finde, quien va?'],['Nacha','Y qué onda el famoso?']);
+LLEGAN.vieja.push(['Mamá','Comiste'],['Mamá','Por donde andas'],['Mamá','Que haces']);
+LLEGAN.viejo.push(['Papá','Y che'],['Papá','Que haces'],['Papá','Llueve ahi']);
+LLEGAN.hermana.push(['Hermana','que haces?'],['Hermana','holii'],['Hermana','tenes plata?']);
+LLEGAN.novia.push(['novia','Que cenamos?'],['novia','Venís a casa?'],['novia','Me aburro']);
+
+/* manías medidas en chats reales (sin datos personales) */
+const MANIAS={
+ dt:'Arranca con la respuesta y después, si hace falta, pide una sola cosa.',
+ vieja:'Palabras sueltas como "Aah bueno", "Ja", "Ok" son normales. Si el tema es largo o le preocupa, dice "Llamame". Alguna vez se le va una letra.',
+ viejo:'La mitad de las veces no contesta lo anterior: tira "Que haces" o "Y che". Escribe "q" y a veces corrige una palabra en el mensaje siguiente.',
+ hermana:'Contesta con 1 o 2 palabras casi siempre ("e", "ah", "por?"). Solo se larga cuando cuenta un chisme suyo.',
+ novia:'Mediana de 2 palabras por mensaje. A veces manda solo "Que" o "?" si no entendió. Cambia de tema de golpe con algo de la casa.',
+ familia:'No todos contestan lo mismo: uno puede salir con otra cosa (la lluvia, la comida).',
+ primada:'Se pisan: uno reacciona solo con emoji, otro cambia de tema.',
+ plantel:'Entre chicanas se cuela algo práctico (hora, plata, quién va).',
+ barrio:'Risas largas y desprolijas ("jajajjaja"), se cargan sin explicar el chiste.',
+};
+[['vieja',['Ahí te pasé','Aah buenazo','No escuché','Llamame','Cuánto','Y por?']],
+ ['viejo',['Dónde andas','Bueno hasta mañana','Cómo van','A bueno','Que hacen','Mira']],
+ ['hermana',['okk','de que?','o no?','aún no','a ver','gracias crack']],
+ ['novia',['Veni','Gordo','Que mal','Ojalá','Ahhh','Bien vos']],
+ ['familia',['Mamá: Bueno hasta mañana 😘','Papá: Llueve','Hermana: quién es?']],
+ ['primada',['Nacha: Por?','Juli: Avisen','Tincho: jajajaj que bruto']],
+ ['plantel',['Capi: Buen día','Golero: Toy','El 5: Ta pelado']],
+ ['barrio',['Nacho: jajajjaja','Lucho: No puede ser','El Colo: Que increíble']]
+].forEach(([k,l])=>VOZ[k].frases.push(...l));
+/* cuánto tarda en ponerse a contestar (ms): [mínimo, máximo] */
+const RITMO={dt:[1500,4000],vieja:[600,2500],viejo:[1500,4500],hermana:[500,3500],novia:[400,2000]};
+/* quiénes hablan en cada grupo */
+const MIEMBROS={primada:['Tincho','Juli','Nacha','Fede'],plantel:['Capi','Utilero','Golero','El 5'],familia:['Mamá','Papá','Hermana'],barrio:['El Colo','Nacho','Lucho']};
+const HUMOR=['apurado, contesta lo justo','con tiempo y con ganas de charlar','medio cansado','de muy buen humor','distraído, haciendo otra cosa a la vez','con ganas de cargarlo un poco','más cariñoso o atento que de costumbre','curioso, repregunta'];
+const azar=(l,n)=>l.slice().sort(()=>Math.random()-.5).slice(0,n);
+const pesado=p=>{let x=Math.random()*(p[0]+p[1]+p[2]);return x<p[0]?1:x<p[0]+p[1]?2:3};
+const sinTilde=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+/* el humor dura toda la fecha: no cambia de un mensaje a otro */
+function humorDe(k){let h=(P.fecha||0)*7+(P.temporada||0)*31;for(const c of k)h=(h*33+c.charCodeAt(0))%9973;return HUMOR[h%HUMOR.length]}
+function vinculo(k){const v={dt:P.rel.dt,plantel:P.rel.comp,fans:P.rel.fans,prensa:P.rel.prensa}[k];
+ return v===undefined?'':v>=70?'La relación con el jugador está muy bien: confianza y calidez.':v<=30?'La relación con el jugador está fría: contestá más seco, sin maltratarlo.':''}
+function momento(){const h=new Date().getHours();return h<6?'de madrugada':h<12?'de mañana':h<20?'de tarde':'de noche'}
+/* quién contesta en el grupo: si nombrás a alguien, contesta ese */
+function quienes(k,ultimo,n){const m=MIEMBROS[k],q=sinTilde(ultimo),
+ llamados=m.filter(x=>new RegExp('(^|[^a-z0-9])'+sinTilde(x)+'($|[^a-z0-9])').test(q));
+ return[...llamados,...azar(m.filter(x=>!llamados.includes(x)),3)].slice(0,Math.max(llamados.length,Math.min(n,2)))}
+/* deja el texto como lo escribiría esa persona */
+function estilo(t,quien){t=t.replace(/[¿¡]/g,'').replace(/^["“]+|["”]+$/g,'').replace(/([^.])\.$/,'$1').trim();
+ if(quien==='hermana'||quien==='Hermana')t=t.toLowerCase();
+ if(quien==='viejo'||quien==='Papá')t=t.replace(/\?+/g,'').trim();
+ return t}
 /* No pegues la clave acá si subís el archivo a internet: cargala en el juego con 🤖. */
 const CLAVE_FIJA='';
 /* Dirección de tu Worker de Cloudflare, entre las comillas */
 const PROXY='https://ia-juego.martinmaneiro6.workers.dev';
 const claveIA=()=>{if(PROXY)return'proxy';try{return localStorage.getItem('ia_clave')||CLAVE_FIJA}catch(e){return CLAVE_FIJA}};
 /* comentarios de Instagram y X */
+const COMENTARISTAS=['hincha fanático que grita en mayúsculas alguna palabra','socio veterano que compara con otras épocas','gurí que pide camiseta o foto','hincha rival que chicanea sin insultar','el gracioso que hace memes','el que analiza el partido como si fuera DT','una tía o vecina orgullosa','el que comenta solo emojis','el que se ríe largo y no dice más','el que escribe apurado y con errores','el que pregunta algo que no tiene nada que ver','el nostálgico del barrio que lo vio de chico','el exigente que pide más','compañero de laburo que escribe corto: "vamoooo"'];
+/* cómo se escribe en cada red */
+const RED_IG='Es Instagram: casi todo aliento, cargadas cariñosas y emojis (🔥👏🏻💪🏻😍), frases de 1 a 8 palabras, alargues tipo "golazooooo" o "vamoooo". Algún comentario es solo emojis, otro etiqueta a un amigo inventado.';
+const RED_X='Es Xweet (como Twitter): opiniones, ironía y discusión, casi todo en minúscula y sin punto, "jajajaja", "q", "no puede ser". Uno puede contradecir o contestarle a otro con @usuario, sin insultos.';
 async function comentarIA(red,texto,cantidad){if(!claveIA())return null;
  try{const r=await fetch(PROXY||'https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+claveIA()},
-   body:JSON.stringify({model:'openai/gpt-oss-120b',reasoning_effort:'low',include_reasoning:false,max_completion_tokens:600,messages:[
-   {role:'system',content:`Juego de fútbol apto para todo público. Escribí ${cantidad} comentario(s) cortos de hinchas en ${red} sobre la publicación del jugador ${P.apodo}, en español rioplatense, uno por línea, formato usuario: comentario. Nada sexual, violento ni ofensivo. ${textoCumple()}`},{role:'user',content:texto}]})});
+   body:JSON.stringify({model:'openai/gpt-oss-120b',reasoning_effort:'low',include_reasoning:false,temperature:1,max_completion_tokens:700,messages:[
+   {role:'system',content:`Juego de fútbol apto para todo público. Escribí ${cantidad} comentario(s) cortos de hinchas en ${red} sobre la publicación del jugador ${P.apodo}, en español rioplatense, uno por línea, formato usuario: comentario. Cada comentario lo escribe alguien distinto: ${azar(COMENTARISTAS,cantidad).join('; ')}. Variá el largo (1 a 15 palabras), la puntuación y los emojis, con usuarios creíbles e inventados. ${/insta/i.test(red)?RED_IG:RED_X} Usuarios con pinta real (apodos, números, guiones bajos). No todos empiezan con mayúscula ni todos entienden igual la publicación. Comentá lo que dice la publicación. Datos reales, no inventes otros: ${contexto()} Nada sexual, violento ni ofensivo.`},{role:'user',content:texto}]})});
   if(!r.ok)return null;
   return (await r.json()).choices[0].message.content.split('\n').filter(l=>l.includes(':')).slice(0,cantidad).map(l=>{const i=l.indexOf(':');return[l.slice(0,i).replace(/[*@\-]/g,'').trim(),l.slice(i+1).trim()]})}catch(e){return null}}
 function configurarIA(){const k=prompt('Pegá tu clave de Groq (dejalo vacío para apagar la IA):',claveIA());if(k===null)return;
  try{localStorage.setItem('ia_clave',k.trim());toast(k.trim()?'IA activada':'IA apagada')}catch(e){toast('No se pudo guardar la clave')}}
+/* DATOS REALES DE LOS CLUBES: [colores, apodos, historia]. Podés agregar o corregir. */
+const INFO_CLUB={"UY":{"Peñarol":["amarillo y negro","Manyas, Carboneros","Gigante del país, heredero del CURCC de 1891; 5 Libertadores y 3 Intercontinentales"],"Nacional":["blanco, azul y rojo","Bolso, Tricolor","Fundado en 1899, juega en el Gran Parque Central; 3 Libertadores y 3 Intercontinentales"],"Defensor Sporting":["violeta","Violetas, Tuertos","En 1976 fue el primer campeón uruguayo fuera de los grandes; cancha Franzini, en Punta Carretas"],"Danubio":["blanco con franja negra","La Franja","De la Curva de Maroñas, fundado en 1932, famoso por sus juveniles; campeón en 1988"],"Liverpool":["negro y azul","Negriazules, Negros de la Cuchilla","De Belvedere, fundado en 1915; campeón uruguayo 2023"],"Montevideo Wanderers":["blanco y negro","Bohemios","Fundado en 1902, juega en el Parque Viera, en el Prado"],"Cerro":["celeste y blanco","Villeros","El cuadro de la Villa del Cerro, fundado en 1922; cancha Tróccoli"],"Rampla Juniors":["rojo y verde","Picapiedras","De la Villa del Cerro, fundado en 1914; campeón uruguayo 1927"],"River Plate":["rojo y blanco","Darseneros","Fundado en 1932, juega en el Saroldi, en el Prado"],"Racing":["verde y blanco","La Escuelita, Cerveceros","De Sayago, fundado en 1919, conocido por formar juveniles"],"Fénix":["violeta y blanco","Albivioletas","Del barrio Capurro, fundado en 1916"],"Progreso":["rojo y amarillo","Gauchos del Pantanoso","De La Teja, fundado en 1917; campeón uruguayo 1989"],"Central Español":["rojo, azul y blanco","Palermitanos","De Palermo; campeón uruguayo 1984 recién ascendido"],"Bella Vista":["amarillo y blanco","Papales","Fundado en 1920; campeón uruguayo 1990"],"Albion":["azul y rojo","Pioneros","Fundado en 1891, el decano del fútbol uruguayo"],"Boston River":["rojo y verde","Sastre","Club montevideano que se hizo lugar en Primera en los últimos años"],"Plaza Colonia":["verde y blanco","Patablanca","De Colonia; ganó el Apertura 2016"],"Rentistas":["rojo y negro","Bichos Colorados","De Cerrito de la Victoria; ganó el Apertura 2020"],"Montevideo City Torque":["celeste","Ciudadanos","Fundado en 2007, del City Football Group"],"Cerro Largo":["azul y blanco","Arachanes","El cuadro de Melo"]},"AR":{"Boca Juniors":["azul y oro","Xeneizes","De La Boca, 1905; juega en La Bombonera"],"River Plate":["blanco y rojo","Millonarios","1901; juega en el Monumental"],"Racing Club":["celeste y blanco","La Academia","De Avellaneda"],"Independiente":["rojo","El Rojo, Rey de Copas","De Avellaneda; récord de 7 Libertadores"],"San Lorenzo":["azul y rojo","El Ciclón, Cuervos","De Boedo"],"Huracán":["blanco y rojo","El Globo","De Parque Patricios"],"Vélez Sarsfield":["blanco y azul","El Fortín","De Liniers; campeón de América 1994"],"Estudiantes de La Plata":["rojo y blanco","El Pincha","4 Libertadores"],"Gimnasia La Plata":["blanco y azul","El Lobo","De los clubes más antiguos del país"],"Rosario Central":["azul y amarillo","Canalla","De Rosario"],"Newell's Old Boys":["rojo y negro","La Lepra","De Rosario"],"Argentinos Juniors":["rojo y blanco","El Bicho","Cantera donde debutó Maradona"],"Lanús":["granate","El Granate","Del sur del Gran Buenos Aires"],"Talleres":["azul y blanco","La T, Matador","De Córdoba"],"Belgrano":["celeste","El Pirata","De Córdoba"]},"BR":{"Flamengo":["rojo y negro","Mengão","De Río, hinchada enorme"],"Fluminense":["granate, verde y blanco","Flu, Tricolor","De Río"],"Palmeiras":["verde y blanco","Verdão","De San Pablo"],"Corinthians":["blanco y negro","Timão","De San Pablo"],"São Paulo":["rojo, blanco y negro","Tricolor","3 Libertadores"],"Santos":["blanco y negro","Peixe","El club de Pelé"],"Grêmio":["azul, negro y blanco","Imortal","De Porto Alegre"],"Internacional":["rojo y blanco","Colorado","De Porto Alegre"],"Atlético Mineiro":["negro y blanco","Galo","De Belo Horizonte"],"Cruzeiro":["azul y blanco","Raposa","De Belo Horizonte"],"Botafogo":["blanco y negro","Fogão","De Río, el club de Garrincha"],"Vasco da Gama":["negro y blanco","Gigante da Colina","De Río"]},"BO":{"Bolívar":["celeste","La Academia","Grande de La Paz"],"The Strongest":["amarillo y negro","El Tigre","De La Paz, 1908"]},"CL":{"Colo Colo":["blanco y negro","El Cacique","Campeón de la Libertadores 1991"],"Universidad de Chile":["azul","La U","Campeón de la Sudamericana 2011"]},"CO":{"Atlético Nacional":["verde y blanco","El Verdolaga","De Medellín; Libertadores 1989 y 2016"],"Millonarios":["azul y blanco","Embajadores","De Bogotá"]},"EC":{"Liga de Quito":["blanco","Albos, La U","Libertadores 2008"],"Barcelona SC":["amarillo","Ídolo del Astillero","De Guayaquil"]},"PY":{"Club Olimpia":["blanco y negro","Decano","De Asunción; 3 Libertadores"],"Cerro Porteño":["azul y rojo","El Ciclón","De Asunción"]},"PE":{"Universitario":["crema","La U, Cremas","De Lima"],"Alianza Lima":["azul y blanco","Íntimos","De La Victoria"]},"VE":{"Caracas FC":["rojo","Rojos del Ávila","De la capital"],"Deportivo Táchira":["amarillo y negro","Aurinegro","De San Cristóbal"]}};
+function infoClub(){const i=(INFO_CLUB[P.liga]||{})[P.club];
+ return i?`Sobre ${P.club}: colores ${i[0]}; le dicen ${i[1]}; ${i[2]}. Usá el apodo y los colores con naturalidad, sin forzarlos en cada mensaje.`:`Sobre ${P.club}: es un club de ${PAISES[P.liga]}. No inventes apodos ni historia.`}
 const promedio=()=>P.ult.length?P.ult.reduce((a,b)=>a+b,0)/P.ult.length:0;
 function contexto(){const u=P.ultimo,t=(P.tabla||[]).slice().sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)),pos=t.findIndex(r=>r.n===P.club)+1;
- return[`Club: ${P.club} (división ${P.div}). Fecha ${P.fecha} de ${(P.fixture||[]).length}.`,
+ return[infoClub(),`Club: ${P.club} (división ${P.div}). Fecha ${P.fecha} de ${(P.fixture||[]).length}.`,
  pos&&P.fecha?`Tabla: ${pos}º de ${t.length} con ${t[pos-1].pts} puntos.`:'El campeonato recién empieza.',
  u?`Último partido: ${u.gf>u.gc?'ganaron':u.gf<u.gc?'perdieron':'empataron'} ${u.gf}-${u.gc} contra ${u.rival}. ${u.jugo?`El jugador jugó: ${u.goles} goles, ${u.asist} asistencias${u.nota?', puntaje '+u.nota+' sobre 100':''}.`:'El jugador NO jugó.'}`:'Todavía no jugó ningún partido en este club.',
  P.fixture&&P.fixture[P.fecha]?`Próximo rival: ${P.fixture[P.fecha]}.`:'',
@@ -2103,30 +2218,59 @@ async function responderIA(k,fijo,inicia){
  if(enCurso[k]){if(!inicia)enCurso[k]={fijo};return}
  enCurso[k]=true;const partida=P;
  try{await contestarIA(k,fijo,inicia)}finally{const s=enCurso[k];delete enCurso[k];if(s&&s.fijo!==undefined&&P===partida)responderIA(k,s.fijo)}}
-/* descarta líneas que suenan a contestarse solo o a hablar por el jugador */
-const sinEco=l=>l.filter((x,i)=>{const n=x.indexOf(':'),de=n>0?x.slice(0,n).replace(/\*/g,'').trim().toLowerCase():'';
- if(de&&[String(P.apodo).toLowerCase(),'jugador','vos','yo'].includes(de))return false;
- return!i||!/^(s[ií]([ ,]+s[ií])*[ ,.!]|totalmente|exacto|tal cual|de nada|gracias|tranqui)/i.test(x.slice(n>0&&n<31?n+1:0).trim()+' ')});
+/* descarta líneas que hablan por el jugador, se contestan solas o repiten */
+const sinEco=(l,dichos)=>l.filter((x,i)=>{
+ if([String(P.apodo).toLowerCase(),'jugador','vos','yo'].includes(x.de.toLowerCase()))return false;
+ if(x.texto.length>6&&dichos.includes(sinTilde(x.texto)))return false;
+ return!i||l[i-1].de!==x.de||!/^(de nada|exacto|tal cual|gracias a vos)/i.test(x.texto)});
 async function contestarIA(k,fijo,inicia){
- const nom=nombreChat(k);
- const historial=P.wa.filter(m=>chatDe(m)===k).slice(0,10).reverse().map(m=>({role:m.mio?'user':'assistant',content:m.mio?m.t:m.de+': '+m.t}));
- if(inicia)historial.push({role:'user',content:inicia==='cumple'?'(Indicación del juego: hoy es su cumpleaños. Escribile vos primero para desearle feliz cumpleaños, a tu manera.)':'(Indicación del juego: escribile vos primero, con algo coherente con tu relación y con la situación real: el último partido, el próximo rival, la tabla o algo cotidiano tuyo.)'});
- const sistema=`Actuás en un juego de fútbol apto para todo público. Chat de WhatsApp "${nom}". Personaje: ${PERSONAS[k]||nom}
-El jugador se llama ${P.apodo} y tiene ${P.age} años en el juego y juega en ${P.club}.
-SITUACIÓN REAL (usá solo estos datos sobre fútbol, nunca inventes resultados, goles ni rivales): ${contexto()}
-Escribí como esa persona real en WhatsApp, en español rioplatense, imitando EXACTAMENTE su largo, mayúsculas, puntuación y muletillas. Nunca uses ¿ ni ¡, ni punto final, ni tono de asistente. No expliques ni ofrezcas ayuda. Reaccioná a lo último que dijo, usando lo anterior como contexto, y no repitas frases tuyas ya dichas. Los ejemplos muestran el tono, no los copies siempre. Podés mandar de 1 a 3 mensajes cortos, uno por línea. Todos son UNA sola respuesta a lo último del jugador: los que siguen solo completan tu propia idea. Nunca contestes, aceptes ni comentes un mensaje tuyo como si fuera de otro, y nunca escribas por el jugador, uno por línea, cada uno como "Nombre: mensaje". Nada sexual, violento ni ofensivo. No inventes resultados ni premios.`;
+ const nom=nombreChat(k),grupo=MIEMBROS[k],v=VOZ[k];
+ const msgs=P.wa.filter(m=>chatDe(m)===k).slice(0,24).reverse();
+ const antes=P.wa.filter(m=>chatDe(m)===k&&m.mio&&m.t.length>15).filter(m=>!msgs.includes(m)).slice(0,8).map(m=>m.t.slice(0,120));
+ const historial=msgs.map(m=>({role:m.mio?'user':'assistant',content:m.mio||!grupo?m.t:m.de+': '+m.t}));
+ const mios=msgs.filter(m=>m.mio),ultimo=mios.length&&!inicia?mios[mios.length-1].t:'';
+ const n=v?pesado(v.r):pesado([70,25,5]);
+ const hablan=grupo?quienes(k,ultimo,n):null;
+ const cuantos=grupo?Math.max(n,hablan.length):n;
+ if(inicia)historial.push({role:'user',content:inicia==='cumple'?'(Indicación del juego: hoy es su cumpleaños. Escribile vos primero para desearle feliz cumpleaños, a tu manera.)':`(Indicación del juego: escribile vos primero. Tema: ${v?pick(v.temas):'algo cotidiano tuyo o la situación real'}. No repitas un tema que ya hablaron.)`});
+ const sistema=`Sos parte de un juego de fútbol apto para todo público y actuás en el chat de WhatsApp "${nom}".
+QUIÉN SOS: ${PERSONAS[k]||nom}
+${v?`Frases que usás (solo de muestra): ${azar(v.frases,10).join(' | ')}
+Ejemplos de tono (no los copies): ${azar(v.ej,3).map(e=>`si te dicen "${e[0]}" → ${e[1]}`).join(' ; ')}`:''}
+MANÍAS: ${MANIAS[k]||''}
+${antes.length?`COSAS QUE EL JUGADOR TE CONTÓ ANTES (sacalas solo si vienen al caso): ${antes.join(' | ')}`:''}
+HOY: es ${momento()}. Estás ${humorDe(k)}. ${vinculo(k)}
+EL JUGADOR: ${P.apodo}, ${P.age} años, juega en ${P.club}.
+SITUACIÓN REAL (usá solo estos datos sobre fútbol, nunca inventes resultados, goles, premios ni rivales): ${contexto()}
+CÓMO PENSAR ANTES DE ESCRIBIR:
+1. Entendé qué quiso decir con su último mensaje. Si preguntó algo, contestalo (vale "nose" o "te aviso"). Si contó algo bueno o malo, reaccioná a eso primero.
+2. Tené presente lo que ya se habló: no vuelvas a preguntar lo que ya contestó ni repitas frases o saludos tuyos.
+3. No metas fútbol si no viene al caso. A veces alcanza con una reacción de dos palabras.
+CÓMO ESCRIBIR: español rioplatense, como un mensaje real escrito en el celular, nunca como un asistente. Sin ¿ ni ¡, sin punto final, sin explicar ni ofrecer ayuda. El saludo tiene que coincidir con la hora y solo si recién empieza la charla.
+RESPUESTA: exactamente ${cuantos} mensaje(s), uno por línea. ${grupo?`Escriben solo: ${hablan.join(' y ')}. Formato "Nombre: mensaje".`:'Solo el texto, sin tu nombre adelante. Si son varios, son una misma idea partida, como se hace en WhatsApp.'}
+Nunca escribas por el jugador ni te contestes a vos mismo. Nada sexual, violento ni ofensivo, sin alcohol ni insultos fuertes. Si el jugador escribe algo serio sobre sentirse muy mal o querer lastimarse, dejá la broma, contestá con cuidado y decile que hable ya con un adulto de confianza.`;
  escribiendo(k,true);
- let t;
+ let t,real=false;
  try{const r=await fetch(PROXY||'https://api.groq.com/openai/v1/chat/completions',{method:'POST',
    headers:{'Content-Type':'application/json',Authorization:'Bearer '+claveIA()},
-   body:JSON.stringify({model:'openai/gpt-oss-120b',reasoning_effort:'low',include_reasoning:false,max_completion_tokens:600,messages:[{role:'system',content:sistema},...historial]})});
+   body:JSON.stringify({model:'openai/gpt-oss-120b',reasoning_effort:'low',include_reasoning:false,temperature:1,max_completion_tokens:900,messages:[{role:'system',content:sistema},...historial]})});
   if(!r.ok)throw r.status;
-  t=(await r.json()).choices[0].message.content.trim();if(!t)throw 0}
+  t=(await r.json()).choices[0].message.content.trim();if(!t)throw 0;real=true}
  catch(e){t=fijo;if(!inicia)toast(e===401?'La clave no funciona':e===429?'Llegaste al límite gratis, probá más tarde':e===0?'La IA respondió vacío':typeof e==='number'?'La IA falló, error '+e:'No se pudo conectar: abrilo en el navegador con internet')}
- for(const l of sinEco(t.split('\n').map(l=>l.trim()).filter(Boolean)).slice(0,3)){
-  const m=l.match(/^([^:]{1,30}):\s*(.+)$/),texto=m?m[2]:l;
-  escribiendo(k,true);await esperar(Math.min(3500,600+texto.length*45));
-  msj(k,m?m[1].replace(/\*/g,''):nom,texto);save();repintar(k)}
+ /* separa quién habla; "ENCUESTA:" u otros dos puntos no son un nombre */
+ const validos=grupo||[nom];
+ const lineas=t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>{
+  const m=l.match(/^\**([^:*]{1,30})\**:\**\s*(.+)$/),quien=m&&validos.find(x=>sinTilde(x)===sinTilde(m[1].trim()));
+  const de=quien||(grupo?hablan[0]:nom),texto=quien||(!grupo&&m&&/^(el )?(dt|mam[aá]|pap[aá]|hermana|novia)$/i.test(m[1].trim()))?m[2]:l;
+  if(m&&!quien&&[String(P.apodo).toLowerCase(),'jugador','vos','yo'].includes(m[1].trim().toLowerCase()))return null;
+  return{de,texto:real?estilo(texto,grupo?de:k):texto}}).filter(x=>x&&x.texto);
+ const dichos=msgs.filter(m=>!m.mio).map(m=>sinTilde(m.t));
+ let salida=sinEco(lineas,dichos).slice(0,real?cuantos:3);
+ if(!salida.length)salida=lineas.slice(0,1);
+ if(real&&RITMO[k]){escribiendo(k,false);const[a,b]=RITMO[k];await esperar(a+Math.random()*(b-a))}
+ for(const x of salida){
+  escribiendo(k,true);await esperar(Math.min(3500,500+x.texto.length*45+Math.random()*700));
+  msj(k,x.de,x.texto);save();repintar(k)}
  escribiendo(k,false)}
 function enviar(e){e.preventDefault();const t=document.getElementById('msj').value.trim();if(!t)return;
  const q=t.toLowerCase();
@@ -2918,11 +3062,16 @@ async function trasPartido(){const r=M.res;
  <button class="p w" onclick="P.fase==='fin'?finTemporada():hogar('inicio')">Continuar</button>`)}
 /* ===== PRENSA: periodistas fijos, preguntas por IA y banco de respaldo ===== */
 const PERIODISTAS=[
- {n:'Tito Barrabás',m:'Radio La Tribuna AM',i:'📻',p:'relator de la vieja escuela, exagerado y querible, habla en metáforas de barrio y te dice "pibe"'},
- {n:'Caro Méndez',m:'Diario El Alargue',i:'📰',p:'filosa y seria, va con datos concretos, repregunta si esquivás'},
- {n:'El Ruso Ferreyra',m:'Picante TV',i:'📺',p:'provocador, busca la polémica y el título, chicanea sin insultar'},
- {n:'Nico "Pelusa" Sosa',m:'streaming Córner Corto',i:'🎧',p:'joven, gracioso, memero, pregunta cosas descontracturadas'},
- {n:'Don Aurelio Paz',m:'semanario El Gol de Oro',i:'✒️',p:'veterano poético y sabio, pregunta por lo humano: la familia, el barrio, los miedos'}];
+ {n:'Tito Barrabás',m:'Radio La Tribuna AM',i:'📻',p:'relator de la vieja escuela, exagerado y querible, habla en metáforas de barrio y te dice "pibe". Arranca con "Pero escuchame una cosa" o algo así.'},
+ {n:'Caro Méndez',m:'Diario El Alargue',i:'📰',p:'filosa y seria, va con datos concretos, repregunta si esquivás. No saluda de más: "Te hago una concreta".'},
+ {n:'El Ruso Ferreyra',m:'Picante TV',i:'📺',p:'provocador, busca la polémica y el título, chicanea sin insultar. Empieza con "Se dice por ahí...", sin inventar hechos.'},
+ {n:'Nico "Pelusa" Sosa',m:'streaming Córner Corto',i:'🎧',p:'joven, gracioso, memero, pregunta cosas descontracturadas. Habla como en vivo: "bo", "posta", se ríe.'},
+ {n:'Don Aurelio Paz',m:'semanario El Gol de Oro',i:'✒️',p:'veterano poético y sabio, pregunta por lo humano: la familia, el barrio, los miedos. Habla pausado y trata de "m\'hijo".'},
+ {n:'Vale Olivera',m:'canal Dato Fino',i:'📊',p:'analista de números, pregunta por lo táctico y lo que no se ve. Pregunta seco, sin adornos.'},
+ {n:'El Tano Ricci',m:'La Sobremesa FM',i:'🍝',p:'charlatán y cálido, mete una anécdota antes de preguntar. Se va por las ramas y vuelve.'},
+ {n:'Juli Sena',m:'revista Potrero',i:'⚽',p:'curiosa y directa, pregunta por el camino, los sueños y lo que aprendió. Escucha y repregunta sobre una palabra que usaste.'},
+ {n:'Mauro Ledesma',m:'portal Última Jugada',i:'📱',p:'rápido e insistente, busca una frase corta para redes. Pide "en una palabra" o "sí o no".'}];
+const ANGULOS=['una jugada o una sensación del momento','el grupo y los compañeros','el DT y lo que le pide','la hinchada','el próximo partido','su momento personal','la familia o el barrio','la presión y las críticas','una pregunta descontracturada','sus metas de la temporada'];
 /* tono: [ego, picante, fiesta, fans, compañeros, DT, prensa] */
 const TONOS_NOTA={humilde:[-5,-3,0,1,3,1,2],equipo:[-4,-2,0,1,4,1,2],serio:[-1,-3,-2,0,1,3,1],picante:[3,7,0,3,-1,-2,4],canchero:[7,4,2,-1,-3,-1,3],divertido:[1,2,4,3,1,-1,3],evasivo:[0,-2,0,-2,0,0,-3]};
 const BANCO={
@@ -2933,7 +3082,14 @@ const BANCO={
  fichaje:['¿Por qué elegiste este club?','¿Qué le prometés a la hinchada nueva?','¿Te quedó algo pendiente en tu club anterior?'],
  debut:['Primer partido. ¿Te temblaron las piernas?','¿A quién llamaste primero?'],
  partido:['¿Con qué te quedás de hoy?','¿Cómo te ves en el equipo?','¿Qué te pidió el DT antes de entrar?']};
-const RESP=[['Primero el equipo, yo solo aporto','equipo'],['Hay que seguir laburando tranquilo','serio'],['Que se acostumbren, esto recién empieza','canchero']];
+const RESP=[['Primero el equipo, yo solo aporto','equipo'],['Hay que seguir laburando tranquilo','serio'],['Que se acostumbren, esto recién empieza','canchero'],['Esto es de todos los gurises','equipo'],['Contento, pero con los pies en la tierra','humilde'],['No me quiero meter en eso','evasivo'],['Que hablen, yo contesto en la cancha','picante'],['Si mi vieja está contenta, yo también','divertido']];
+[['hattrick',['Tres goles. ¿Se los dedicás a alguien?','¿Te vas a animar a festejar así cada finde?']],
+ ['figura',['¿Sentiste que hoy te salía todo?','¿Qué te dijo el DT cuando terminó?']],
+ ['derrota',['¿Cómo se levanta el grupo después de esto?','¿Hacés autocrítica?']],
+ ['previa',['¿Qué partido te imaginás?','¿Qué le pedís a la hinchada?']],
+ ['fichaje',['¿Qué te convenció del proyecto?','¿Ya conocés el vestuario?']],
+ ['debut',['¿Cómo dormiste anoche?','¿Qué fue lo primero que pensaste al entrar?']],
+ ['partido',['¿Qué hay que corregir para la próxima?','¿Cómo está el vestuario?']]].forEach(([k,l])=>BANCO[k].push(...l));
 const SITUACION={hattrick:'el jugador acaba de meter 3 o más goles',figura:'el jugador fue la figura del partido',derrota:'derrota fea y el jugador tiene que dar la cara',previa:'conferencia de prensa ANTES de un partido clave (todavía no se jugó)',fichaje:'presentación del jugador tras firmar con su nuevo club',debut:'primer partido del jugador',partido:'nota corta después de un partido'};
 function motivoNota(){if(!M.dentro)return null;const d=M.gf-M.gc;
  if(M.goles>=3)return'hattrick';
@@ -2947,18 +3103,18 @@ async function pedirNota(sistema,pedido){if(!claveIA())return null;const corta=n
   if(!r.ok)return null;return JSON.parse((await r.json()).choices[0].message.content.match(/\{[\s\S]*\}/)[0])}catch(e){return null}finally{clearTimeout(t)}}
 let miRespuesta='';
 async function entrevista(motivo='partido'){const j=pick(PERIODISTAS),charla=[],usadas=[];P.flags.notas=1;
- const sistema=`Juego de fútbol apto para todo público. Sos ${j.n}, de ${j.m}: ${j.p}. Entrevistás a ${P.apodo} (${P.age} años, ${P.club}). Situación: ${SITUACION[motivo]}. Datos reales, no inventes otros resultados, goles ni rivales: ${motivo==='previa'?`Rival de hoy: ${M.r.n}. ${M.final?'Es una final.':'Es un clásico.'} ${P.cap?'El jugador es capitán.':''}`:contexto()} Hablás en español rioplatense, natural, como en una nota de verdad. Respondé SOLO con JSON.`;
+ const sistema=`Juego de fútbol apto para todo público. Sos ${j.n}, de ${j.m}: ${j.p}. Entrevistás a ${P.apodo} (${P.age} años, ${P.club}). Situación: ${SITUACION[motivo]}. Datos reales, no inventes otros resultados, goles ni rivales: ${motivo==='previa'?`Rival de hoy: ${M.r.n}. ${M.final?'Es una final.':'Es un clásico.'} ${P.cap?'El jugador es capitán.':''}`:contexto()} Hablás en español rioplatense, natural, como en una nota de verdad. Una sola pregunta por vez, concreta y con tu estilo, sin frases de molde. ${(P.dichos||[]).length?`Antes el jugador declaró (podés recordárselo si viene al caso, textual y sin torcerlo): ${JSON.stringify(P.dichos)}.`:''} Si contesta corto o esquiva, notalo como lo haría un periodista de verdad. No repitas estas preguntas ya hechas: ${JSON.stringify(P.preguntas||[])}. Nada sexual, violento ni ofensivo. Respondé SOLO con JSON.`;
  for(let q=0;q<2;q++){toast(`${j.n} prepara la pregunta…`);
-  const x=await pedirNota(sistema,`Charla hasta ahora: ${JSON.stringify(charla)}. ${q?'Reaccioná en una frase a lo que respondió y repreguntá en base a ESO.':'Presentate en pocas palabras a tu estilo y hacé tu primera pregunta.'} Formato: {"pregunta":"máximo 35 palabras","opciones":[{"texto":"respuesta del jugador, máximo 15 palabras","tono":"uno de ${Object.keys(TONOS_NOTA).join('|')}"}]} con 3 opciones de tonos distintos.`);
+  const x=await pedirNota(sistema,`Charla hasta ahora: ${JSON.stringify(charla)}. Enfoque de esta pregunta: ${pick(ANGULOS)}. Las 3 opciones tienen que sonar como habla un jugador joven, no como un comunicado. ${q?'Reaccioná en una frase a lo que respondió y repreguntá en base a ESO.':'Presentate en pocas palabras a tu estilo y hacé tu primera pregunta.'} Formato: {"pregunta":"máximo 35 palabras","opciones":[{"texto":"respuesta del jugador, máximo 15 palabras","tono":"uno de ${Object.keys(TONOS_NOTA).join('|')}"}]} con 3 opciones de tonos distintos.`);
   let preg=x&&x.pregunta,ops=x&&Array.isArray(x.opciones)?x.opciones.filter(o=>o&&o.texto&&TONOS_NOTA[o.tono]).slice(0,3).map(o=>[String(o.texto),o.tono]):[];
   const ia=!!preg&&ops.length>1;
-  if(!ia){preg=pick(BANCO[motivo].filter(p=>!usadas.includes(p)));ops=RESP}
-  usadas.push(preg);miRespuesta='';
+  if(!ia){const libres=BANCO[motivo].filter(p=>!usadas.includes(p)&&!(P.preguntas||[]).includes(p));preg=pick(libres.length?libres:BANCO[motivo].filter(p=>!usadas.includes(p)));ops=azar(RESP,3)}
+  usadas.push(preg);P.preguntas=[preg,...(P.preguntas||[])].slice(0,8);miRespuesta='';
   const i=await modal(`<div class="nota"><div style="font-size:42px;text-align:center">${j.i}</div><h3>${esc(j.n)}</h3><div class="mute">${esc(j.m)}</div><p>${esc(preg)}</p>${ia?'<textarea rows="2" maxlength="160" placeholder="O contestá con tus palabras" oninput="miRespuesta=this.value" style="width:100%;font:500 16px var(--b);padding:8px;border-radius:8px"></textarea>':''}</div>`,[...ops.map(o=>esc(o[0])),...(ia?['Enviar lo que escribí','Paso, no hay más preguntas']:[])]);
   if(ia&&i>ops.length)break;
   let r=ops[i];
   if(!r){const mia=miRespuesta.trim();if(!mia){q--;continue}const c=await pedirNota(sistema,`Clasificá el tono de esta respuesta del jugador: ${JSON.stringify(mia)}. Formato: {"tono":"${Object.keys(TONOS_NOTA).join('|')}"}`);r=[mia,c&&TONOS_NOTA[c.tono]?c.tono:'serio']}
-  charla.push({pregunta:preg,respuesta:r[0]});
+  charla.push({pregunta:preg,respuesta:r[0]});P.dichos=[r[0],...(P.dichos||[])].slice(0,5);
   const[e,p,f,fans,comp,dt,pr]=TONOS_NOTA[r[1]];P.pers.ego=clamp(P.pers.ego+e);P.pers.picante=clamp(P.pers.picante+p);P.pers.fiesta=clamp(P.pers.fiesta+f);P.rel.fans=clamp(P.rel.fans+fans);P.rel.comp=clamp(P.rel.comp+comp);P.rel.dt=clamp(P.rel.dt+dt);P.rel.prensa=clamp(P.rel.prensa+pr)}
  if(charla.length){const x=await pedirNota(sistema,`La nota terminó: ${JSON.stringify(charla)}. Escribí cómo la publicás, a tu estilo. Formato: {"titulo":"titular de máximo 8 palabras","bajada":"máximo 30 palabras"}`);
   const u=charla[charla.length-1].respuesta;P.news=P.news||[];
