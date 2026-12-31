@@ -418,7 +418,7 @@ body.carrera #app{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 120px)}
 .fila u{text-decoration:none;background:#1faa59;color:#fff;font:700 12px/20px system-ui;min-width:20px;border-radius:10px;text-align:center}
 .avc{flex:none;border-radius:50%;display:grid;place-items:center;font-style:normal}.fila>svg,.fila>img{flex:none}
 .chat .cabchat,.chat .rapidas,.chat .escribir{flex:none}.chat .hilo{min-height:0}
-</style>
+.g2 input{grid-column:1/-1}</style>
 </head>
 <body>
 <div id="app"></div><div id="toast" aria-live="polite"></div>
@@ -589,7 +589,7 @@ Umbro:{p:['cab','fue'],n:'Muro|Toro|Cabeza|Tanque|Gladiador|Guerrero|Capitán|Co
 Lotto:{p:['equ','res'],n:'Corazón|Lucha|Todo Terreno|Pulmón|Equilibrio|Motor|Garra|Alma|Eterno|Infinito'}};
 const BOOTS=[{id:'basico',n:'Básico',b:'Básico',p:[],price:0}];
 Object.entries(BRANDS).forEach(([b,o])=>o.n.split('|').forEach((n,i)=>{const extra=['','','','','','','palo','segunda','lento','punt'][i];
- BOOTS.push({id:b+i,n:b+' '+n,b,p:extra?[...o.p,extra]:o.p,price:1500+i*450+(extra?1800:0)})}));
+ BOOTS.push({id:b+i,n:b+' '+n,b,p:extra?[...o.p,extra]:o.p,price:250+i*90+(extra?400:0)})}));
 BOOTS.push({id:'barrio',n:'Botín del Barrio',b:'Legendario',p:['tiro','vel','segunda','palo'],c:'#c96a2b',req:'Difícil. Gol de chilena o de mitad de cancha con el botín básico, después del 85, y ganar.'},
 {id:'relator',n:'Botín del Relator',b:'Legendario',p:['efe','tl','tiempo','ctl','ene'],c:'#9b5cff',req:'Muy difícil. Escuchar todos los secretos del relator, ser figura 10 veces y meter un gol de tiro libre con efecto.'},
 {id:'eterno',n:'Botín del 10 Eterno',b:'Legendario',p:['tiro','pase','vis','lento','segunda'],c:'#ffd84a',req:'Lo más difícil del juego. Los 5 pasos del 10.'});
@@ -1449,7 +1449,11 @@ const app=document.getElementById('app');
 const show=h=>{app.innerHTML=h;document.body.classList.toggle('creando',h.startsWith('<div class="crear"'));document.body.classList.toggle('home',h.includes('class="inicio"'));document.body.classList.toggle('carrera',h.includes('class="cab"'));document.body.classList.toggle('celu',h.includes('class="fono'));scrollTo(0,0)};
 function toast(t){const d=document.createElement('div');d.textContent=t;const tc=document.getElementById('toast');tc.appendChild(d);while(tc.children.length>3)tc.firstChild.remove();setTimeout(()=>d.remove(),2600)}
 const bar=(n,v,extra='')=>`<div style="margin:7px 0"><div class="row sp mute"><span>${n}</span><span>${Math.round(v)}${extra}</span></div><div class="bar"><i style="width:${clamp(v)}%"></i></div></div>`;
-const money=v=>'$ '+Math.round(v).toLocaleString('es-UY');
+const money=v=>'US$ '+Math.round(v).toLocaleString('es-UY');
+/* jugando en Uruguay, lo barato (championes, bebidas, salidas) se muestra en pesos */
+const DOLAR=40,local=v=>P&&P.liga==='UY'?'$ '+Math.round(v*DOLAR).toLocaleString('es-UY'):money(v);
+/* sueldo semanal según la liga */
+const NIVEL={UY:1,AR:2,BR:4,CL:1.5,CO:1.3,EC:1.5,PY:1,PE:1.2,BO:.9,VE:.7},nivelSueldo=p=>.2*(NIVEL[p]||1);
 const boot=id=>id==='platino'?{id:'platino',n:'Botín Platino Eterno',b:'Legendario',p:DB.custom,c:'#dfe9f5'}:BOOTS.find(b=>b.id===id);
 const myClub=()=>club(P.liga,P.club);
 const shirt=()=>{const c=myClub();return c?[c.c1,c.c2]:['#1fbf62','#0b3d22']};
@@ -1520,7 +1524,51 @@ function ranuras(){P=null;delAsk=-1;
  <button class="zona volver" style="${caja(132,1735,582,197)}" onclick="home0()" aria-label="Volver"></button></div><button onclick="respaldo()" style="position:fixed;z-index:5;right:max(10px,env(safe-area-inset-right,0px));bottom:max(8px,env(safe-area-inset-bottom,0px));font-size:14px;padding:6px 10px">Respaldo</button></div>`)}
 let delAsk=-1;
 function del(i){if(delAsk!==i){delAsk=i;document.getElementById('del'+i).textContent='¿Borrar?';toast('Tocá de nuevo para borrarla');return}DB.slots[i]=null;delAsk=-1;save();ranuras()}
-function load(i){slot=i;P=DB.slots[i];if(P.hab&&P.hab.Cabeza==null)P.hab.Cabeza=3;const viejo=x=>x.replace(/^Nice/,'Nike').replace(/^Adixas/,'Adidas').replace(/^Pantera/,'Puma');if(P.botines){P.botines=P.botines.map(viejo);P.botin=viejo(P.botin)}if(P.fase==='pruebas')pruebas();else if(P.fase==='ofertas')ofertasIni();else hogar()}
+function aDolares(){if(P.usd)return;P.usd=1;const q=v=>Math.round((v||0)*.2),f=NIVEL[P.liga]||1;
+ P.plata=q(P.plata);P.sueldo=q(P.sueldo*f);for(const k of['gol','asist','victoria','firma'])if(P.bonos)P.bonos[k]=q(P.bonos[k]*f);
+ (P.ofertas||[]).forEach(o=>o.sueldo=q(o.sueldo*(NIVEL[o.p]||1)));
+ (P.wa||[]).forEach(m=>{const o=m.oferta;if(o)for(const x of[o.base,o.extra])if(x)for(const k of['sueldo','gol','asist','victoria','firma'])x[k]=q(x[k]*(NIVEL[o.p]||1))});P.mov=[]}
+/* ===== CUÁNTO Y CÓMO PAGA CADA CLUB ===== */
+/* paga: 0 al día, 1 se atrasa, 2 mal pagador, 3 no paga (amateur). Cada club tiene siempre el mismo trato */
+function trato(p,n,div){P.semilla=P.semilla||ri(1,9999);let h=7;for(const c of p+n+P.semilla+'-'+(P.temporada||1))h=(h*31+c.charCodeAt(0))%99991;const x=h%10,
+ paga=isBig(p,n)?0:div==='A'?(x<7?0:x<9?1:2):div==='B'?(x<4?0:x<8?1:2):(x<2?0:x<4?1:x<6?2:3);
+ return{paga,f:.7+((h>>4)%7)/10}}
+const FAMA=['Dicen que paga al día','Se comenta que a veces se atrasa','Hay rumores de que paga mal','No paga sueldo'];
+const sueldoClub=(c,base)=>{const t=trato(c.p,c.n,c.d);return t.paga===3?0:Math.round(base*t.f)};
+/* cobra la fecha. Los atrasos son rachas al azar: pesan el club, la tabla y el último resultado */
+function cobrar(bonos){const t=trato(P.liga,P.club,P.div);
+ if(P.crisis&&(P.crisis.club!==P.club||P.crisis.quedan<=0))P.crisis=null;
+ if(!P.crisis&&P.sueldo>0){const tabla=(P.tabla||[]).slice().sort((x,y)=>y.pts-x.pts),pos=tabla.findIndex(r=>r.n===P.club),u=P.ultimo;
+  let x=[.003,.02,.05,.05][t.paga];if(pos>=0&&pos>tabla.length/2)x*=1.5;if(u&&u.gf<u.gc)x*=1.3;if(isBig(P.liga,P.club))x*=.3;
+  if(chance(x))P.crisis={club:P.club,quedan:ri(1,5)}}
+ P.quedo=P.sueldo>0&&!!P.crisis;
+ if(!P.quedo){P.plata+=P.sueldo+bonos;return}
+ P.crisis.quedan--;
+ P.plata+=bonos;P.deudas=P.deudas||[];let x=P.deudas.find(q=>q.club===P.club&&!q.juicio);
+ if(!x)P.deudas.push(x={club:P.club,p:P.liga,paga:t.paga,monto:0,semanas:0});
+ x.monto+=P.sueldo;x.semanas++;toast(`${P.club} no te pagó la semana`);
+ if(x.semanas===3)wa('Compañeros',`Ya van 3 semanas sin cobrar en ${P.club}. Yo voy a reclamar, vos? Fijate en Finanzas`)}
+function cerrarDeuda(x,pago,titulo,texto,tipo){P.plata+=pago;P.deudas=P.deudas.filter(q=>q!==x);diario(titulo,texto,tipo)}
+function semanaDeudas(){
+ if(!P.sueldo){P.plata+=60;P.energia=clamp(P.energia-8);toast('Hiciste changas para bancarte: '+local(60))}
+ for(const x of[...(P.deudas||[])]){
+  if(x.juicio){if(--x.juicio>0)continue;
+   if(chance(.75))cerrarDeuda(x,Math.round(x.monto*.88),'Ganaste el juicio',`${x.club} tuvo que pagarte, con intereses y descontado el abogado.`,'bien');
+   else cerrarDeuda(x,Math.round(x.monto*.3),'El club está fundido',`${x.club} no tiene fondos. Solo recuperaste una parte.`,'mal')}
+  else if(chance([0,.25,.05,.05][x.paga]))cerrarDeuda(x,x.monto,'Te pusieron al día',`${x.club} pagó lo que te debía.`,'bien')}}
+const deudasHTML=()=>`<div id="deudas">${(P.deudas||[]).map((x,i)=>`<div class="card"><div class="row sp"><b>${esc(x.club)} te debe</b><b>${money(x.monto)}</b></div><div class="mute">${x.juicio?`En juicio. Faltan ${x.juicio} fechas.`:`${x.semanas} semana${x.semanas>1?'s':''} sin cobrar`}</div><button class="w" onclick="reclamar(${i})">${x.juicio?'Ver arreglo':'Reclamar'}</button></div>`).join('')}</div>`;
+async function reclamar(i){const x=P.deudas[i];if(!x)return;const key=P.temporada*100+P.fecha;
+ if(x.juicio){const m=Math.round(x.monto*.6);
+  if(await modal(`<h2>Arreglo</h2><p>El abogado de ${esc(x.club)} te ofrece ${money(m)} hoy para cerrar el tema.</p>`,['Sigo con el juicio','Agarro la plata'])===1)cerrarDeuda(x,m,'Arreglaste con el club',`Cerraste la deuda con ${x.club} por una parte.`,'bien')}
+ else{const r=await modal(`<h2>${esc(x.club)}</h2><p>Te deben ${money(x.monto)}. ¿Qué hacés?</p>`,['Hablar con el presidente','Juicio con la Mutual','Aguantar']);
+  if(r===0){if(x.hablo===key)return toast('Ya hablaste con él esta semana');x.hablo=key;const a=Math.random();
+   if(a<(x.paga===1?.45:.2)){const m=Math.round(x.monto/2);x.monto-=m;P.plata+=m;toast('Te pagó la mitad')}
+   else if(a<.75)toast('“La semana que viene sin falta, pibe”');
+   else{if(x.club===P.club)P.rel.dt=clamp(P.rel.dt-5);toast('Se calentó: “Primero rendí en la cancha”')}}
+  else if(r===1){x.juicio=ri(4,8);if(x.club===P.club){P.rel.dt=clamp(P.rel.dt-8);P.rel.comp=clamp(P.rel.comp+4)}
+   diario(`${P.apodo} va a juicio`,`Reclama sueldos atrasados a ${x.club} con respaldo de la Mutual.`,'mal')}}
+ check();save();const el=document.getElementById('deudas');if(el)el.outerHTML=deudasHTML()}
+function load(i){slot=i;P=DB.slots[i];aDolares();P.hermanos=P.hermanos||['hermana'];if(P.hab&&P.hab.Cabeza==null)P.hab.Cabeza=3;const viejo=x=>x.replace(/^Nice/,'Nike').replace(/^Adixas/,'Adidas').replace(/^Pantera/,'Puma');if(P.botines){P.botines=P.botines.map(viejo);P.botin=viejo(P.botin)}if(P.fase==='pruebas')pruebas();else if(P.fase==='ofertas')ofertasIni();else hogar()}
 
 /* ===== CREACIÓN ===== */
 let C,step;
@@ -1605,7 +1653,7 @@ function sig(){
  if(step<5){step++;return crear()}
  const hab={Velocidad:3,Potencia:3,Técnica:3,Cabeza:3,Visión:3,'Tiros Libres':3};
  P={...C,fase:'pruebas',age:16,temporada:1,fecha:0,liga:C.nac,club:null,div:'C',num:null,hab,xp:0,puntos:C.gen2?5:0,
-  colorBasico:C.botin,moral:70,energia:100,plata:500,sueldo:0,bonos:{gol:0,asist:0,victoria:0,firma:0,venta:0},
+  colorBasico:C.botin,moral:70,energia:100,plata:100,usd:1,hermanos:sortearHermanos(),sueldo:0,bonos:{gol:0,asist:0,victoria:0,firma:0,venta:0},
   rel:{dt:50,fans:40,comp:50,prensa:35},clubXP:0,temporadasClub:1,pers:{ego:40,picante:35,fiesta:30},
   seg:120,posts:[],wa:[],diario:null,botin:'basico',botines:['basico'],seen:{},racha:0,banco:0,titulares:0,debut:false,cap:null,capPJ:0,
   st:{pj:0,goles:0,asist:0,pases:0,figura:0,ganados:0,sumR:0},ult:[],temp:{pj:0,goles:0,asist:0,tit:0,sumR:0},
@@ -1635,7 +1683,8 @@ async function correrPruebas(){
   score+=r==='ok'?31+ri(0,3):r==='fail'?8+ri(0,6):0}
  score=clamp(score);P.score=score;P.fase='ofertas';
  const n=score<=30?1:score<=50?2:score<=70?3:score<=85?4:5;
- const p=P.nac,of=c=>({p:c.p,n:c.n,d:c.d,sueldo:{A:1800,B:900,C:400}[c.d]+ri(0,200)+(isBig(c.p,c.n)?1500:0)});
+ const p=P.nac,of=c=>({p:c.p,n:c.n,d:c.d,sueldo:Math.round(({A:1800,B:900,C:400}[c.d]+ri(0,200)+(isBig(c.p,c.n)?1500:0))*nivelSueldo(c.p))});
+ const conTrato=c=>{const o=of(c);o.sueldo=sueldoClub(c,o.sueldo);return o};
  const sh=a=>[...a].sort(()=>Math.random()-.5);let l;
  const A=sh(clubs(p,'A').filter(c=>!isBig(p,c.n))),B=sh(clubs(p,'B').length?clubs(p,'B'):clubs(p,'A').filter(c=>!isBig(p,c.n))),Cc=clubs(p,'C').length?sh(clubs(p,'C')):B;
  const peor=(clubs(p,'C').length?clubs(p,'C'):clubs(p,'B').length?clubs(p,'B'):clubs(p,'A')).at(-1);
@@ -1645,10 +1694,10 @@ async function correrPruebas(){
   if(score>=93&&chance(.3))l[4]=pick(clubs(p,'A').filter(c=>isBig(p,c.n)))}
  else if(n===4)l=[B[0],B[1],A[0],A[1]];
  else{l=[B[0],A[0],A[1],A[2],A[3]];if(chance(.22))l[4]=pick(clubs(p,'A').filter(c=>isBig(p,c.n)))}
- P.ofertas=l.map(of);save();ofertasIni()}
+ P.ofertas=l.map(conTrato);save();ofertasIni()}
 function ofertasIni(){
  show(`<h2>Te vieron</h2><div class="big" style="color:var(--yellow)">${P.score}/100</div><p class="mute">${P.ofertas.length===1?'Un solo club te abre la puerta. Si querés arrancar, es este.':'Elegí dónde firmar. Elegís uno solo.'}</p>
- ${P.ofertas.map((o,i)=>`<div class="card row sp"><div class="row">${escudo(club(o.p,o.n))}<div><h3>${esc(o.n)}</h3><div class="mute">${PAISES[o.p]} · Divisional ${o.d} · ${money(o.sueldo)} por semana</div></div></div><button class="p" onclick="firmarIni(${i})">Firmar</button></div>`).join('')}`)}
+ ${P.ofertas.map((o,i)=>`<div class="card row sp"><div class="row">${escudo(club(o.p,o.n))}<div><h3>${esc(o.n)}</h3><div class="mute">${PAISES[o.p]} · Divisional ${o.d} · ${money(o.sueldo)} por semana · ${FAMA[trato(o.p,o.n,o.d).paga]}</div></div></div><button class="p" onclick="firmarIni(${i})">Firmar</button></div>`).join('')}`)}
 function firmarIni(i){const o=P.ofertas[i];P.fase='juego';unirse(o.p,o.n,o.sueldo);
  P.num=P.fav>11||P.fav<5&&P.fav>1?P.fav:ri(14,30);
  wa('Presidente',pick([`Bienvenido a ${o.n}, ${P.apodo}. Acá se entrena en serio.`,`${P.apodo}, ya sos de ${o.n}. Defendé estos colores como corresponde.`,`Un gusto tenerte en ${o.n}, ${P.apodo}. Esperamos mucho de vos.`,`Firma hecha, ${P.apodo}. ${o.n} es tu casa desde hoy.`,`Bienvenido, ${P.apodo}. La gente de ${o.n} quiere ver actitud.`,`${P.apodo}, apostamos por vos. No nos hagas quedar mal.`,`Arranca tu historia en ${o.n}, ${P.apodo}. Que sea una buena.`,`Bienvenido a la familia de ${o.n}, ${P.apodo}. Cualquier cosa, golpeá la puerta.`,`${P.apodo}, en ${o.n} los juveniles tienen lugar si se lo ganan.`,`Ya está el contrato, ${P.apodo}. Ahora a demostrar en ${o.n}.`]));
@@ -1783,7 +1832,7 @@ function armarTabla(){let l=clubs(P.liga,P.div).map(c=>c.n);
  P.fixture=l.filter(n=>n!==P.club).sort(()=>Math.random()-.5);P.fecha=0;P.c=null;if(SUDA.includes(P.liga))P.fixture=P.fixture.concat(P.fixture);if(P.liga==='UY'&&P.div==='C')inicioC();if(P.liga==='UY'&&P.div==='B')inicioB();if(P.liga==='UY'&&P.div==='A')inicioA();if(P.liga==='AR'&&P.div==='A')inicioAR();if(P.liga==='AR'&&P.div==='C')inicioM();if(P.liga==='AR'&&P.div==='B')inicioN();if(P.liga==='BR'&&P.div!=='C')inicioBR()}
 
 /* ===== WHATSAPP, DIARIO, LOGROS ===== */
-function wa(de,t,extra={}){P.wa.unshift({de,t,leido:false,h:new Date().toTimeString().slice(0,5),...extra});P.wa=P.wa.slice(0,300)}
+function wa(de,t,extra={}){if(!extra.mio&&muerto(de))return;P.wa.unshift({de,t,leido:false,h:horaYa(),...extra});P.wa=P.wa.slice(0,300)}
 function diario(titulo,texto,tipo){P.news=[{titulo,texto,tipo,f:P.fecha,t:P.temporada},...(P.news||[])].slice(0,12);P.diario={titulo,texto,tipo,cara:P.moral,auto:P.autos.length&&(tipo==='choque'||P.plata>30000)?P.autos[P.autos.length-1].c:null}}
 function paperHTML(){const d=P.diario;if(!d)return'<p class="mute">Todavía no saliste en el diario.</p>';
  return `<div class="paper"><div style="font:700 13px var(--d)">PROYECTO ESTRELLA · ${PAISES[P.liga].toUpperCase()} · TEMPORADA ${P.temporada}</div><h2>${esc(d.titulo)}</h2><div class="foto">${avatar(P.look,{shirt:shirt(),mood:d.cara,num:P.num,cinta:!!P.cap,auto:d.auto,plata:P.plata>60000},150)}</div><p>${esc(d.texto)}</p>${DB.platino?'<b>LEYENDA PLATINO</b>':''}</div>`}
@@ -1811,7 +1860,7 @@ esc_('b',G2,'',[[60,'La hinchada te canta'],[80,'Ídolo popular']],()=>P.rel.fan
 esc_('b',G2,'',[[60,'Cara conocida']],()=>P.rel.prensa,'Relación # con la prensa');
 esc_('b',G2,'',[[1,'Titular por primera vez'],[10,'Fijo en el once']],()=>P.titulares,'Sé titular # veces');
 esc_('b',G3,'',[[1,'Celeste, albiceleste o roja']],()=>P.selPJ,'Jugá un partido con tu selección');
-esc_('b',G4,'',[[5000,'Primeros pesos'],[20000,'Alcancía llena'],[60000,'Con resto']],()=>P.plata,'Juntá $ #');
+esc_('b',G4,'',[[1500,'Primeros dólares'],[6000,'Alcancía llena'],[18000,'Con resto']],()=>P.plata,'Juntá $ #');
 esc_('b',G4,'',[[500,'Influencer de barrio'],[2000,'Se viraliza'],[10000,'Diez mil']],()=>P.seg,'Llegá a # seguidores');
 esc_('b',G4,'',[[1,'Carné en mano']],()=>P.licencia!==null?1:0,'Sacá la libreta');
 esc_('b',G4,'',[[1,'Primer auto']],()=>P.autos.length,'Comprá un auto');
@@ -1848,7 +1897,7 @@ esc_('p',G2,'',[[1,'Campeón']],()=>P.flags.campeon||0,'Ganá una liga');
 esc_('p',G3,'',[[1,'Juvenil Sub 18']],()=>P.selDebut.s18?1:0,'Debutá en la Sub 18');
 esc_('p',G3,'',[[1,'Sub 20']],()=>P.selDebut.s20?1:0,'Debutá en la Sub 20');
 esc_('p',G3,'',[[1,'La mayor']],()=>P.selDebut.may?1:0,'Debutá en Primera de tu selección');
-esc_('p',G4,'',[[150000,'Bolsillo grande']],()=>P.plata,'Juntá $ #');
+esc_('p',G4,'',[[50000,'Bolsillo grande']],()=>P.plata,'Juntá $ #');
 esc_('p',G4,'',[[50000,'Celebridad']],()=>P.seg,'# seguidores');
 esc_('p',G4,'',[[1,'Bajo otra bandera']],()=>P.flags.cambioSel||0,'Cambiá de selección por vivir años en otro país');
 esc_('p',G5,'',[[25,'Media colección']],()=>P.botines.length,'Tené # botines');
@@ -1864,7 +1913,7 @@ esc_('o',G1,'',[[1,'Balón de Oro']],()=>P.flags.balon||0,'Temporada en A con ca
 esc_('o',G2,'',[[80,'Leyenda del club']],()=>P.clubXP,'Ser leyenda de un club');
 esc_('o',G2,'',[[1,'Capitán Histórico']],()=>P.cap==='Capitán Histórico'?1:0,'La cinta para siempre');
 esc_('o',G3,'',[[20,'Histórico de la selección']],()=>P.selPJ,'# partidos con la selección');
-esc_('o',G4,'',[[500000,'Magnate']],()=>P.plata,'Juntá $ #');
+esc_('o',G4,'',[[200000,'Magnate']],()=>P.plata,'Juntá $ #');
 esc_('o',G5,'',[[54,'Colección completa']],()=>P.botines.filter(x=>x!=='platino').length,'Los # botines');
 esc_('o',G5,'',[[1,'El 10 Eterno']],()=>P.botines.includes('eterno')?1:0,'Botín del 10 Eterno');
 esc_('o',G6,'',[[1,'La voz del barrio']],()=>P.botines.includes('relator')?1:0,'Botín del Relator');
@@ -1875,7 +1924,7 @@ ACH.forEach(a=>{if(/Botín del|legendario/i.test(a.d))a.secret=true});
 function check(){if(!P)return;let n=0;
  if(BOOTS.filter(b=>b.price).every(b=>P.botines.includes(b.id)))dar('coleccionista');
  for(const a of ACH){if(DB.ach[a.id]||!a.fn())continue;DB.ach[a.id]=true;n++;toast('🏆 '+a.n);
-  if(a.t==='b')P.plata+=200;else if(a.t==='p'){P.plata+=1000;P.puntos++}else if(a.t==='o'){P.puntos+=2;const l=BOOTS.filter(b=>b.price&&!P.botines.includes(b.id));if(l.length)P.botines.push(pick(l).id)}
+  if(a.t==='b')P.plata+=40;else if(a.t==='p'){P.plata+=200;P.puntos++}else if(a.t==='o'){P.puntos+=2;const l=BOOTS.filter(b=>b.price&&!P.botines.includes(b.id));if(l.length)P.botines.push(pick(l).id)}
   if(a.t==='x'){DB.platino=true;DB.custom=DB.custom.length?DB.custom:['tiro','pase','lento','segunda','palo'];P.botines.push('platino');toast('¡PLATINO! Botín, título y Segunda Generación')}}
  const l=P.lib;
  if(l.barrio)dar('barrio');
@@ -1924,7 +1973,7 @@ const GRUPOS=[['jugador','👤','Jugador',[['estado','Estado'],['habil','Habilid
  ['cel','📱','Celu',[]],
  ['vida','🏠','Vida',[['vida','Vida'],['rel','Relaciones']]]];
 Object.defineProperty(GRUPOS.find(g=>g[0]==='club'),3,{get:()=>[['club','Club'],['liga','Liga'],...(P&&P.cap?[['cap','Capitán']]:[]),...(P&&P.flags&&P.flags.fueSel?[['sel','Selección']]:[])]});
-const APPS=[['wa','💬','WhatsApp','#1f9d55'],['ig','📸','Instagram','#b83280'],['pulso','🐦','Xweet','#2b7fd0'],['diario','📰','Noticias','#c77a12'],['fit','💪','Fit','#d63d6c'],['finanzas','💰','Finanzas','#0d8a72'],['compras','🛒','Compras','#c2410c']];
+const APPS=[['wa','💬','WhatsApp','#1f9d55'],['ig','📸','Instagram','#b83280'],['pulso','🐦','Xweet','#2b7fd0'],['diario','📰','Noticias','#c77a12'],['fit','💪','Fit','#d63d6c'],['finanzas','💰','Finanzas','#0d8a72'],['compras','🛒','Compras','#c2410c'],['cal','📅','Calendario','#b3261e']];
 const grupoDe=k=>k==='inicio'?null:k==='cel'||APPS.some(a=>a[0]===k)?'cel':(GRUPOS.find(g=>g[3].some(x=>x[0]===k))||GRUPOS[0])[0];
 const ULTIMA={};
 function irGrupo(g){VER_FOTO=null;if(g!=='cel'&&grupoDe(tab)===g)return hogar('inicio');hogar(g==='cel'?'cel':ULTIMA[g]||GRUPOS.find(x=>x[0]===g)[3][0][0])}
@@ -1937,6 +1986,7 @@ const IAPP={
  mail:svgI('<rect x="6" y="11" width="36" height="26" rx="3"/><path d="m8 14 16 13 16-13"/>'),
  diario:svgI('<path d="M9 9h25v30H12a3 3 0 0 1-3-3zM34 18h6v17a4 4 0 0 1-6 3"/><path d="M15 16h13M15 24h13M15 31h8"/>','style="stroke:#1c2b33"'),
  fit:svgI('<path d="M24 40S7 30 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 12-17 22-17 22z"/><path d="M10 24h9l3-6 5 12 3-6h8"/>'),
+ cal:svgI('<rect x="9" y="12" width="30" height="28" rx="4"/><path d="M9 21h30M17 8v8M31 8v8"/>'),
  finanzas:svgI('<circle cx="24" cy="24" r="17"/><path d="M29 18c-2-3-11-3-11 2s12 3 12 8-9 6-12 2M24 12v24"/>'),
  estado:svgI('<circle cx="24" cy="16" r="8"/><path d="M9 41c2-18 28-18 30 0"/>'),
  club:svgI('<path d="M24 6 39 11v13c0 10-8 15-15 18-7-3-15-8-15-18V11z"/>'),
@@ -1944,7 +1994,7 @@ const IAPP={
  copa:svgI('<path d="M15 8h18v10a9 9 0 0 1-18 0zM15 12H8c0 7 3 10 8 10M33 12h7c0 7-3 10-8 10M24 27v9M16 41h16M19 36h10"/>'),
  fono:svgI('<rect x="13" y="5" width="22" height="38" rx="4"/><path d="M21 37h6"/>'),
  juego:svgI('<circle cx="24" cy="24" r="17"/><path d="m24 16 8 6-3 9H19l-3-9zM24 16V7M32 22l8-3M29 31l5 8M19 31l-5 8M16 22l-8-3"/>')};
-const COLA={wa:['#35d08a','#12875a'],ig:['#ff9a5a','#d6336c'],pulso:['#43b0ff','#1366d6'],mail:['#5cc8ff','#1d7fe0'],diario:['#ffffff','#d9dfe2'],fit:['#ff5f8f','#d91e5b'],finanzas:['#3fd66b','#149b45'],estado:['#8f7bff','#5236c9'],club:['#2fcf7a','#0d6b3d'],vida:['#ffb347','#e06a10'],juego:['#4a5560','#1b2127']};
+const COLA={wa:['#35d08a','#12875a'],ig:['#ff9a5a','#d6336c'],pulso:['#43b0ff','#1366d6'],mail:['#5cc8ff','#1d7fe0'],diario:['#ffffff','#d9dfe2'],fit:['#ff5f8f','#d91e5b'],finanzas:['#3fd66b','#149b45'],estado:['#8f7bff','#5236c9'],club:['#2fcf7a','#0d6b3d'],vida:['#ffb347','#e06a10'],juego:['#4a5560','#1b2127'],cal:['#ff6b5e','#c22a20']};
 const nombreApp=k=>({wa:'Wazap',ig:'Instaglam'}[k]||APPS.find(a=>a[0]===k)[2]);
 IAPP.compras='<svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true"><path d="M5 8h14l-1 13H6zM9 8V6a3 3 0 0 1 6 0v2"/></svg>';COLA.compras=['#ff8a3d','#c2410c'];
 /* logo de Instaglam */
@@ -1959,18 +2009,18 @@ let CHAT=null;
 /* id:[nombre, icono, color, respuestas rápidas [texto, respuesta, efectos], contestaciones libres] */
 const CHATS={
  dt:['DT','🧢','#26323a',[],['Dale. Descansá bien.','Menos charla y más entrenamiento.','Te leo. Nos vemos en la práctica.','Así me gusta.']],
- plantel:['Plantel','⚽','#1f7a4d',[['Vamos que ganamos','Capi: ¡Eso! Todos enchufados.',{comp:3}],['Asado, invito yo','El Profe: Llevo el carbón. Sos un crack.',{comp:6,plata:-300}],['Hoy me cuidé','Capi: Bien, gurí. Así se llega lejos.',{comp:1,energia:3}]],['Capi: Anotado.','Utilero: No te olvides las canilleras.','Golero: Jajaja, este pibe.','El 5: Mañana corrés vos por mí.']],
+ plantel:['Plantel','⚽','#1f7a4d',[['Vamos que ganamos','Capi: ¡Eso! Todos enchufados.',{comp:3}],['Asado, invito yo','El Profe: Llevo el carbón. Sos un crack.',{comp:6,plata:-60}],['Hoy me cuidé','Capi: Bien, gurí. Así se llega lejos.',{comp:1,energia:3}]],['Capi: Anotado.','Utilero: No te olvides las canilleras.','Golero: Jajaja, este pibe.','El 5: Mañana corrés vos por mí.']],
  familia:['Familia','🏠','#b8661f',[['Los quiero','Mamá: Y nosotros a vos. Abrigate.',{moral:5}],['Voy a comer','Mamá: Te hago milanesas.',{moral:4,energia:6}],['Vengan a verme','Papá: Ahí vamos a estar, en primera fila.',{moral:6}]],['Mamá: ¿Comiste?','Papá: Levantá la cabeza antes de pegarle.','Hermana: Traeme una camiseta.']],
  barrio:['Amigos del barrio','🧉','#5a4bb0',[['Mates en la plaza','El Colo: Vení que ya está el termo.',{moral:5}],['Picadito hoy','Nacho: Cancha reservada. Traé pelota.',{moral:6,energia:-5}],['Hoy no puedo','El Colo: Se te subió la fama, eh.',{moral:-1}]],['El Colo: Jajaja, sos cualquiera.','Nacho: Metele un gol al domingo.','Lucho: ¿Me conseguís entradas?']],
- fans:['Hinchada','📣','#c0392b',[['Gracias por el aguante','¡Ídolo! Te vamos a ver a todos lados.',{fans:4}],['Regalo una camiseta','¡No lo puedo creer! Sos de los nuestros.',{fans:7,plata:-500}],['Vamos por más','¡Dale campeón!',{fans:2,moral:2}]],['¡Aguante, crack!','Metele un gol para mi viejo.','¿Cuándo una selfie?']],
+ fans:['Hinchada','📣','#c0392b',[['Gracias por el aguante','¡Ídolo! Te vamos a ver a todos lados.',{fans:4}],['Regalo una camiseta','¡No lo puedo creer! Sos de los nuestros.',{fans:7,plata:-100}],['Vamos por más','¡Dale campeón!',{fans:2,moral:2}]],['¡Aguante, crack!','Metele un gol para mi viejo.','¿Cuándo una selfie?']],
  dirig:['Dirigencia','🏛️','#7a5b16',[],['Lo vemos en la próxima reunión.','Recibido. Seguí trabajando.']],
  repre:['Representante','💼','#2d5d8c',[],['Tranquilo, yo me ocupo.','Vos jugá, que de los números hablo yo.','Si aparece algo, te aviso.']],
  sel:['Selección','🌎','#2b7fd0',[],['Recibido. Nos vemos en el complejo.']],
- novia:['','💚','#b83280',[['Salimos a cenar','Me encantó. Repetimos pronto.',{moral:9,plata:-800}],['Te extrañé','Yo también. ¿Cómo estás de las piernas?',{moral:5}],['Hoy tengo que entrenar','Dale, andá. Después me contás.',{dt:2,moral:-1}]],['Jaja, contame más.','Te miro el domingo.','Descansá, que te lo ganaste.']]
+ novia:['','💚','#b83280',[['Salimos a cenar','Me encantó. Repetimos pronto.',{moral:9,plata:-160}],['Te extrañé','Yo también. ¿Cómo estás de las piernas?',{moral:5}],['Hoy tengo que entrenar','Dale, andá. Después me contás.',{dt:2,moral:-1}]],['Jaja, contame más.','Te miro el domingo.','Descansá, que te lo ganaste.']]
 };
-const chatDe=m=>m.c||{DT:'dt',Presidente:'dirig',Representante:'repre','Selección':'sel','Compañeros':'plantel',Plantel:'plantel','Mamá':'familia','Papá':'familia',Hermana:'familia',Hinchada:'fans'}[m.de]||'dt';
+const chatDe=m=>m.c||{DT:'dt',Presidente:'dirig',Representante:'repre','Selección':'sel','Compañeros':'plantel',Plantel:'plantel','Mamá':'familia','Papá':'familia',Hermana:'familia',Hermano:'familia',Hinchada:'fans'}[m.de]||'dt';
 const nombreChat=k=>k==='plantel'&&P.club?P.club:k==='novia'?(P.novia||P.conocida||'Novia'):CHATS[k][0];
-function msj(c,de,t){wa(de,t,{c})}
+function msj(c,de,t){if(muerto(c)||muerto(de))return;wa(de,t,{c})}
 /* mensajes que llegan solos */
 const LLEGAN={
  plantel:[['Capi','Práctica a las 9. El que llega tarde paga las facturas.'],['Golero','¿Quién me patea penales después?'],['El 5','Grupo, asado el viernes. Confirmen.'],['Utilero','Quedó un botín sin dueño en el vestuario.']],
@@ -1984,21 +2034,23 @@ const LLEGAN={
 [['primada','Primos','🎉','#d2691e','¡Apareció el famoso de la familia! 👏',['Abrazo, primos','Tincho: Abrazo grande, crack!',{moral:3}],['Juntada el finde','Juli: Buenazo!!! Yo organizo.',{moral:5,energia:-4}],['Tincho: jajajaja.','Nacha: Conseguí entradas 🙏']],
 ['vieja','Mamá','❤️','#c2457a','Avisame cuando llegues.',['Te quiero, ma','Yo más. Comé bien.',{moral:6}],['Voy a comer','Buenazo, te espero.',{energia:6}],['Bueno, mi amor.','A qué hora venís?']],
 ['viejo','Papá','🧔','#35607a','Buen día, ¿cómo está la cosa?',['Todo bien, pa','Buenazo. Meta nomás.',{moral:5}],['Vení a verme jugar','Ahí voy a estar.',{moral:7}],['Ta bien.','Y cómo salió?']],
-['hermana','Hermana','🌸','#9b4f96','estás despierto?',['Sí, contame','okiiii!!! después te llamo',{moral:4}],['Te invito algo','yaaaa???? vamos!',{moral:6,plata:-200}],['aaah jajaj','nose, capaz']],
+['hermana','Hermana','🌸','#9b4f96','estás despierto?',['Sí, contame','okiiii!!! después te llamo',{moral:4}],['Te invito algo','yaaaa???? vamos!',{moral:6,plata:-40}],['aaah jajaj','nose, capaz']],
 ['profe','Preparador físico','🏋️','#4a5568','Hidratate y dormí ocho horas.',['Hice la rutina','Bien ahí. Se va a notar.',{dt:2,energia:-3}],['Necesito descansar','Hoy suave, entonces.',{energia:6}],['Anotado.','Mañana lo vemos en la cancha.']],
 ['kine','Kinesiólogo','🩺','#0f8b8d','Si algo molesta, avisame antes de que sea tarde.',['Estoy bien','Me alegro. Elongá igual.',{dt:1}],['Quiero un masaje','Pasá por la camilla.',{energia:7}],['Ponete hielo y me contás.']],
 ['prensa','Periodista','🎙️','#6b3fa0','Hola, ¿tenés un minuto para una nota?',['Doy la nota','¡Gracias! Sale mañana.',{fans:4,energia:-3}],['Solo hablo del equipo','Buena respuesta. La publico.',{comp:3,fans:1}],['¿Puedo citar eso?','¿Qué esperás del domingo?']],
 ['marca','Marca deportiva','👟','#222f3e','Te estamos siguiendo. Queremos conocerte.',['Me interesa','Genial, hablamos con tu representante.',{moral:4}],['Ahora no','Entendido. Seguimos en contacto.',{dt:1}],['Gracias por escribir.']]
 ].forEach(([k,n,i,c,hola,...r])=>{const libres=r.pop();CHATS[k]=[n,i,c,r,libres];LLEGAN[k]=[[n,hola]]});
+CHATS.hermano=['Hermano','🎮','#3d6e9b',[['Sale un play','dale, traé el control',{moral:5}],['Te invito algo','vamo arriba',{moral:6,plata:-40}],['Hoy no puedo','bue, amargo',{moral:-1}]],['jaja tas loco','y si','después veo']];
+LLEGAN.hermano=[['Hermano','sale un play?']];
 LLEGAN.dirig=[['Presidente','En el club estamos conformes. Seguí así.'],['Presidente','La gente está hablando bien de vos. Cuidalo.']];
 LLEGAN.prensa.push(['Periodista','¿Unas palabras sobre tu momento?']);
 LLEGAN.profe.push(['Preparador físico','Mañana toca piernas.']);
-const NUEVOS=['primada','vieja','viejo','hermana','profe','kine','prensa','marca'];
+const NUEVOS=['primada','vieja','viejo','hermana','hermano','profe','kine','prensa','marca'];
 /* saluda en los chats vacíos, también en partidas ya empezadas */
 function completarChats(){
  P.wa=P.wa.filter(m=>!['capi','mama','colo','fanclub'].includes(m.c));if(P.flags.limpio)return;P.flags.limpio=1;
  /* borra los saludos automáticos de chats que nunca contestaste */
- ['vieja','viejo','hermana','profe','kine','prensa','marca','fans','repre','dirig'].forEach(k=>{if(!P.wa.some(m=>m.mio&&chatDe(m)===k))P.wa=P.wa.filter(m=>chatDe(m)!==k)});
+ ['vieja','viejo','hermana','hermano','profe','kine','prensa','marca','fans','repre','dirig'].forEach(k=>{if(!P.wa.some(m=>m.mio&&chatDe(m)===k))P.wa=P.wa.filter(m=>chatDe(m)!==k)});
  if(!P.wa.some(m=>chatDe(m)==='primada'))msj('primada','Juli','Te sumamos al grupo, crack')}
 function llegaChat(k){const[de,t]=pick(LLEGAN[k]);
  if(claveIA()&&PERSONAS[k])return responderIA(k,(de==='novia'?P.novia:de)+': '+t,true);msj(k,de==='novia'?P.novia:de,t)}
@@ -2011,7 +2063,7 @@ function iniciarChats(){completarChats();grupoClub();if(P.flags.chats)return;P.f
  msj('plantel','Capi',`Bienvenido al grupo, ${P.apodo}. El nuevo ceba el mate.`)}
 function chatsSemana(){iniciarChats();
  llegaChat(pick(['plantel','familia','barrio','primada']));
- if(chance(.4))llegaChat(pick(['vieja','viejo','hermana']));
+ if(chance(.4))llegaChat(pick(['vieja','viejo','hermana','hermano'].filter(k=>!muerto(k))));
  /* los interesados aparecen solo si rendís */
  const pj=P.st.pj,pr=promedio(),puede=[];
  if(pj>=3&&(pr>=65||P.st.goles>=2))puede.push('fans');
@@ -2047,7 +2099,7 @@ function chatHTML(){
  const msgs=P.wa.map((m,i)=>({m,i})).filter(x=>chatDe(x.m)===k).reverse().map(({m,i})=>`<div class="burb ${m.mio?'mia':''}">${m.mio||m.de===nombreChat(k)?'':`<b>${esc(m.de)}</b>`}<div>${esc(m.t)}</div>${m.oferta?`<button class="oferta" onclick="verOferta(${i})">Ver oferta</button>`:''}<small>${m.h||''}${m.mio?' <i>✓✓</i>':''}</small></div>`).join('');
  P.wa.forEach(m=>{if(chatDe(m)===k)m.leido=true});save();
  setTimeout(()=>{const h=document.querySelector('.hilo');if(h)h.scrollTop=h.scrollHeight});
- let botones=CHATS[k][3].map((r,i)=>`<button onclick="rapida(${i})">${r[0]}${r[2].plata<0?` (${money(-r[2].plata)})`:''}</button>`).join('');
+ let botones=CHATS[k][3].map((r,i)=>`<button onclick="rapida(${i})">${r[0]}${r[2].plata<0?` (${local(-r[2].plata)})`:''}</button>`).join('');
  if(k==='dt')botones=`<button onclick="pedirDT('tit')">Ser titular</button><button onclick="pedirDT('pen')">Penales</button><button onclick="pedirDT('tl')">Tiros libres</button>`;
  if(k==='novia'&&!P.novia)botones=P.flags.amiga?'':`<button onclick="novia(true)">Invitarla a salir en serio</button><button onclick="novia(false)">Quedar como amigos</button>`;
  return`<div class="cabchat"><button onclick="abrirChat(null)" aria-label="Volver a los chats">←</button>${avatarChat(k,44)}<div><b>${esc(nombreChat(k))}</b><small>en línea</small></div></div>
@@ -2160,8 +2212,12 @@ const MANIAS={
 ].forEach(([k,l])=>VOZ[k].frases.push(...l));
 /* cuánto tarda en ponerse a contestar (ms): [mínimo, máximo] */
 const RITMO={dt:[1500,4000],vieja:[600,2500],viejo:[1500,4500],hermana:[500,3500],novia:[400,2000]};
+PERSONAS.hermano='El hermano. Todo en minúscula, sin punto, 1 a 7 palabras. Compinche y cargoso: fútbol, play, comida, te pide la ropa o plata prestada, te descansa pero te banca.';
+VOZ.hermano={r:[55,28,17],frases:['bo','tas loco','jajaja','y si','dale','ni ahí','que sale','sos malísimo','vamo arriba','prestame','bue','alto gol','yendo','despues veo','amargo'],
+ ej:[['metí un gol','de rebote seguro / jajaja / alto igual'],['que hacés','nada / sale play?'],['me prestás el auto','ni loco']],
+ temas:['invitar a jugar al play','pedir algo de ropa prestada','cargarlo por el último partido','preguntar qué hay de comer','pedir entradas']};
 /* quiénes hablan en cada grupo */
-const MIEMBROS={primada:['Tincho','Juli','Nacha','Fede'],plantel:['Capi','Utilero','Golero','El 5'],familia:['Mamá','Papá','Hermana'],barrio:['El Colo','Nacho','Lucho']};
+const MIEMBROS={primada:['Tincho','Juli','Nacha','Fede'],plantel:['Capi','Utilero','Golero','El 5'],familia:['Mamá','Papá','Hermana','Hermano'],barrio:['El Colo','Nacho','Lucho']};
 const HUMOR=['apurado, contesta lo justo','con tiempo y con ganas de charlar','medio cansado','de muy buen humor','distraído, haciendo otra cosa a la vez','con ganas de cargarlo un poco','más cariñoso o atento que de costumbre','curioso, repregunta'];
 const azar=(l,n)=>l.slice().sort(()=>Math.random()-.5).slice(0,n);
 const pesado=p=>{let x=Math.random()*(p[0]+p[1]+p[2]);return x<p[0]?1:x<p[0]+p[1]?2:3};
@@ -2170,9 +2226,9 @@ const sinTilde=s=>String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u03
 function humorDe(k){let h=(P.fecha||0)*7+(P.temporada||0)*31;for(const c of k)h=(h*33+c.charCodeAt(0))%9973;return HUMOR[h%HUMOR.length]}
 function vinculo(k){const v={dt:P.rel.dt,plantel:P.rel.comp,fans:P.rel.fans,prensa:P.rel.prensa}[k];
  return v===undefined?'':v>=70?'La relación con el jugador está muy bien: confianza y calidez.':v<=30?'La relación con el jugador está fría: contestá más seco, sin maltratarlo.':''}
-function momento(){const h=new Date().getHours();return h<6?'de madrugada':h<12?'de mañana':h<20?'de tarde':'de noche'}
+function momentoDia(){const h=+horaYa().slice(0,2);return h<6?'de madrugada':h<12?'de mañana':h<20?'de tarde':'de noche'}
 /* quién contesta en el grupo: si nombrás a alguien, contesta ese */
-function quienes(k,ultimo,n){const m=MIEMBROS[k],q=sinTilde(ultimo),
+function quienes(k,ultimo,n){const m=MIEMBROS[k].filter(x=>!muerto(x)),q=sinTilde(ultimo),
  llamados=m.filter(x=>new RegExp('(^|[^a-z0-9])'+sinTilde(x)+'($|[^a-z0-9])').test(q));
  return[...llamados,...azar(m.filter(x=>!llamados.includes(x)),3)].slice(0,Math.max(llamados.length,Math.min(n,2)))}
 /* deja el texto como lo escribiría esa persona */
@@ -2203,8 +2259,9 @@ const INFO_CLUB={"UY":{"Peñarol":["amarillo y negro","Manyas, Carboneros","Giga
 function infoClub(){const i=(INFO_CLUB[P.liga]||{})[P.club];
  return i?`Sobre ${P.club}: colores ${i[0]}; le dicen ${i[1]}; ${i[2]}. Usá el apodo y los colores con naturalidad, sin forzarlos en cada mensaje.`:`Sobre ${P.club}: es un club de ${PAISES[P.liga]}. No inventes apodos ni historia.`}
 const promedio=()=>P.ult.length?P.ult.reduce((a,b)=>a+b,0)/P.ult.length:0;
-function contexto(){const u=P.ultimo,t=(P.tabla||[]).slice().sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)),pos=t.findIndex(r=>r.n===P.club)+1;
- return[infoClub(),`Club: ${P.club} (división ${P.div}). Fecha ${P.fecha} de ${(P.fixture||[]).length}.`,
+function contexto(){const duelo=(P.muertos||[]).map(x=>({mascota:'su perro Toto',vieja:'su mamá',viejo:'su papá',hermana:'su hermana',hermano:'su hermano'}[x])),u=P.ultimo,t=(P.tabla||[]).slice().sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)),pos=t.findIndex(r=>r.n===P.club)+1;
+ const hs=P.hermanos||['hermana'];
+ return[P.hijo?(P.hijo.nombre?`Tiene un bebé: ${P.hijo.nombre}.`:`Su novia está embarazada.`):'',`Familia: ${hs.length?'el jugador tiene '+hs.map(x=>x==='hermana'?'una hermana':'un hermano').join(' y '):'el jugador es hijo único'}. No nombres hermanos que no tiene.`,duelo.length?`IMPORTANTE: falleció ${duelo.join(' y ')}. Nunca hables como si viviera; tratá el tema con respeto.`:'',infoClub(),`Club: ${P.club} (división ${P.div}). Fecha ${P.fecha} de ${(P.fixture||[]).length}.`,
  pos&&P.fecha?`Tabla: ${pos}º de ${t.length} con ${t[pos-1].pts} puntos.`:'El campeonato recién empieza.',
  u?`Último partido: ${u.gf>u.gc?'ganaron':u.gf<u.gc?'perdieron':'empataron'} ${u.gf}-${u.gc} contra ${u.rival}. ${u.jugo?`El jugador jugó: ${u.goles} goles, ${u.asist} asistencias${u.nota?', puntaje '+u.nota+' sobre 100':''}.`:'El jugador NO jugó.'}`:'Todavía no jugó ningún partido en este club.',
  P.fixture&&P.fixture[P.fecha]?`Próximo rival: ${P.fixture[P.fecha]}.`:'',
@@ -2224,6 +2281,7 @@ const sinEco=(l,dichos)=>l.filter((x,i)=>{
  if(x.texto.length>6&&dichos.includes(sinTilde(x.texto)))return false;
  return!i||l[i-1].de!==x.de||!/^(de nada|exacto|tal cual|gracias a vos)/i.test(x.texto)});
 async function contestarIA(k,fijo,inicia){
+ if(muerto(k))return;
  const nom=nombreChat(k),grupo=MIEMBROS[k],v=VOZ[k];
  const msgs=P.wa.filter(m=>chatDe(m)===k).slice(0,24).reverse();
  const antes=P.wa.filter(m=>chatDe(m)===k&&m.mio&&m.t.length>15).filter(m=>!msgs.includes(m)).slice(0,8).map(m=>m.t.slice(0,120));
@@ -2239,7 +2297,7 @@ ${v?`Frases que usás (solo de muestra): ${azar(v.frases,10).join(' | ')}
 Ejemplos de tono (no los copies): ${azar(v.ej,3).map(e=>`si te dicen "${e[0]}" → ${e[1]}`).join(' ; ')}`:''}
 MANÍAS: ${MANIAS[k]||''}
 ${antes.length?`COSAS QUE EL JUGADOR TE CONTÓ ANTES (sacalas solo si vienen al caso): ${antes.join(' | ')}`:''}
-HOY: es ${momento()}. Estás ${humorDe(k)}. ${vinculo(k)}
+HOY: es ${diaTexto(hoyJuego())}, ${momentoDia()}. ${P.dia===6?'Hoy se juega el partido.':'El próximo partido es recién el domingo: hasta entonces hablá del día a día o de la práctica.'} Estás ${humorDe(k)}. ${vinculo(k)}
 EL JUGADOR: ${P.apodo}, ${P.age} años, juega en ${P.club}.
 SITUACIÓN REAL (usá solo estos datos sobre fútbol, nunca inventes resultados, goles, premios ni rivales): ${contexto()}
 CÓMO PENSAR ANTES DE ESCRIBIR:
@@ -2281,7 +2339,155 @@ function enviar(e){e.preventDefault();const t=document.getElementById('msj').val
  mio(t);const r=CHAT==='dt'&&/gracias/.test(q)?'De nada. Ahora demostralo en la cancha.':pick(CHATS[CHAT][4]),con=r.includes(': '),de=con?r.split(': ')[0]:nombreChat(CHAT);
  if(claveIA()){const k=CHAT;hogar('wa');return responderIA(k,r)}
  msj(CHAT,de,con?r.slice(de.length+2):r);hogar('wa')}
-const horaYa=()=>new Date().toTimeString().slice(0,5);
+/* ===== CALENDARIO Y SEMANA ===== */
+const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+/* los partidos son los domingos, desde el primer domingo de febrero */
+const fechaPartido=f=>{const d=new Date(2026+(P.temporada||1),1,1);d.setDate(1+(7-d.getDay())%7+7*f);return d};
+function sem(){const k=(P.temporada||1)*100+(P.fecha||0);if(P.sk!==k){P.sk=k;P.dia=0;P.faltas=0;P.dh={}}return P}
+function hoyJuego(){const d=fechaPartido(sem().fecha||0);d.setDate(d.getDate()-6+P.dia);return d}
+const diaTexto=d=>d.toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long'});
+const horaJuego=()=>sem().dia===6?'15:00':P.dh[P.dia]?'13:30':'08:30';
+/* con sueldo: martes, miércoles y viernes. Sin sueldo: martes y viernes */
+const obligatorio=d=>(P.sueldo?[1,2,4]:[1,4]).includes(d);
+const MINIS=[['memoria','🧠 Memoria de cancha'],['secuencia','🔁 La jugada'],['reflejos','⚡ Reflejos']];
+function minijuegoEntreno(i){const[tipo,nombre]=MINIS[i%3];return new Promise(res=>{
+ const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:9999;background:#06132b;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center;touch-action:manipulation';
+ o.innerHTML=`<h2>${nombre}</h2><p></p><div style="display:grid;gap:8px;width:min(92vw,360px)"></div><button class="w">Terminar</button>`;document.body.appendChild(o);
+ const info=o.querySelector('p'),g=o.querySelector('div');let score=0,fin=false;
+ const salir=()=>{if(fin)return;fin=true;o.remove();res(Math.max(0,Math.min(1,score)))};o.querySelector('button.w').onclick=salir;
+ const boton=(t,f)=>{const b=document.createElement('button');b.textContent=t;b.style.cssText='height:76px;font-size:34px;border:0;border-radius:12px;background:#1d3a63;color:#fff';b.onclick=()=>f(b);g.appendChild(b);return b};
+ const espera=ms=>new Promise(r=>setTimeout(r,ms));
+ if(tipo==='memoria'){info.textContent='Encontrá las 6 parejas';g.style.gridTemplateColumns='repeat(3,1fr)';
+  let abiertas=[],pares=0,fallos=0;const cartas=['⚽','🥅','👟','🏆','🧤','🚩'];
+  [...cartas,...cartas].sort(()=>Math.random()-.5).forEach(c=>boton('',b=>{if(b.textContent||abiertas.length>1)return;b.textContent=c;abiertas.push([b,c]);if(abiertas.length<2)return;
+   const[[a,x],[z,y]]=abiertas;if(x===y){abiertas=[];pares++;score=pares/6*Math.max(.4,1-fallos/16);if(pares===6)setTimeout(salir,600)}
+   else{fallos++;setTimeout(()=>{a.textContent=z.textContent='';abiertas=[]},700)}}))}
+ else if(tipo==='secuencia'){g.style.gridTemplateColumns='repeat(2,1fr)';const seq=[],col=['#e0322f','#3d7be0','#2fae5a','#e8b21e'];let paso=0,turno=false,ronda=0;
+  const luz=async b=>{b.style.filter='brightness(2)';await espera(300);b.style.filter='';await espera(150)};
+  const pads=['⬅️','➡️','⬆️','⬇️'].map((t,n)=>{const b=boton(t,async()=>{if(!turno)return;luz(b);if(n!==seq[paso]){turno=false;info.textContent='Te equivocaste';return setTimeout(salir,900)}
+    if(++paso===seq.length){turno=false;score=++ronda/4;if(ronda===4)return setTimeout(salir,600);await espera(600);jugar()}});b.style.background=col[n];return b});
+  const jugar=async()=>{if(fin)return;info.textContent='Mirá la jugada';do seq.push(ri(0,3));while(seq.length<3);await espera(500);for(const n of seq){if(fin)return;await luz(pads[n])}paso=0;turno=true;info.textContent='Repetila'};jugar()}
+ else{info.textContent='Tocá la pelota antes de que se vaya';g.style.gridTemplateColumns='repeat(3,1fr)';let donde=-1,golpes=0,n=0;
+  const celdas=Array.from({length:9},(_,k)=>boton('',b=>{if(k!==donde)return;donde=-1;b.textContent='';score=++golpes/12}));
+  (async()=>{await espera(700);for(;n<12&&!fin;n++){const k=(Math.max(donde,0)+ri(1,8))%9;celdas.forEach(b=>b.textContent='');donde=k;celdas[k].textContent='⚽';await espera(850-n*20)}salir()})()}
+})}
+let entrenando=false;
+async function accionDia(a){if(entrenando)return;sem();if(P.dia>=6)return;entrenando=true;
+ const d=P.dia;
+ if(a==='ir'||a==='extra'){
+  if(P.energia<12){toast('Estás fundido, mejor descansá');entrenando=false;return}
+  const extra=a==='extra',r=await minijuegoEntreno(P.fecha*7+d+(extra?1:0)),pct=Math.round(r*100);
+  P.energia=clamp(P.energia-(extra?12:8));ganarXP(Math.round(extra?6+18*r:8+20*r));
+  P.rel.dt=clamp(P.rel.dt+(extra?(r>.5?2:1):Math.round(r*4)-1));P.pers.fiesta=clamp(P.pers.fiesta-2);
+  P.dh[d]=extra?'extra':'ok';toast(`Entrenamiento: ${pct}/100`);
+  if(extra&&P.energia<25&&chance(.08)){P.lesion=1;toast('Te sobrecargaste: una fecha afuera')}}
+ else if(a==='faltar'){const f=P.sueldo?1:.5;P.faltas++;P.dh[d]='falta';P.rel.dt=clamp(P.rel.dt-8*f);P.rel.comp=clamp(P.rel.comp-3);
+  wa('DT',P.faltas>1?'Segunda falta en la semana. Así no vas a jugar':'No te vi en la práctica. Qué pasó?');if(P.faltas>1){P.rel.dt=clamp(P.rel.dt-10*f);P.racha=0}}
+ else{P.energia=clamp(P.energia+10);P.moral=clamp(P.moral+2);P.dh[d]='descanso'}
+ entrenando=false;check();save();hogar('cal')}
+/* ===== COSAS QUE PUEDEN PASAR (o no) ===== */
+/* ===== DECISIONES DIFÍCILES (muy de vez en cuando) =====
+   fx: p=plata m=moral e=energía dt comp fans prensa */
+const DILEMAS=[
+ ['amigo',.02,'Un amigo en apuros','“Bo, preciso plata hoy. No me preguntes.”',[['Prestarle',{p:-80,m:3},'Te lo agradeció. Veremos si vuelve'],['Decirle que no',{m:-3},'Se quedó callado']]],
+ ['boliche',.02,'Sábado de noche','Te invitan a salir y mañana hay partido.',[['Ir un rato',{e:-20,m:8,dt:-4},'Alguien subió una foto'],['Quedarte en casa',{e:8,m:-2},'Dormiste como un tronco']]],
+ ['novia',.015,'Tu novia','“Siempre el fútbol primero. Hoy te necesito.”',[['Faltar a la práctica e ir',{m:8,dt:-7},'Te lo valoró mucho'],['Explicarle que no podés',{m:-8},'“Ta, andá”']]],
+ ['pastilla',.008,'En el vestuario','Un compañero te da una pastilla: “Para rendir, no pasa nada”.',[['Rechazarla',{dt:2},'La tiraste'],['Avisar al médico',{dt:6,comp:-6},'Hiciste lo correcto, no todos lo ven así'],['Tomarla',{e:20,riesgo:1},'Te sentís una moto']]],
+ ['infiltrar',.01,'Molestia en la rodilla','El médico: “Te infiltro y jugás, o parás”.',[['Infiltrarte',{dt:6,les:.35},'Vas a jugar'],['Parar y cuidarte',{dt:-4,e:15},'Primero la salud']]],
+ ['ojeador',.01,'Un desconocido','Dice ser de un club de afuera y quiere cenar hoy, sin avisar a nadie.',[['Ir',{fans:-3,dt:-3,m:6,p:40},'Habló mucho y pagó la cena'],['Avisar al club',{dt:5},'El DT te lo agradeció']]]];
+const PARIENTE={vieja:'vieja','mamá':'vieja',viejo:'viejo','papá':'viejo',hermana:'hermana',hermano:'hermano'};
+/* true si no hay que hacerlo hablar: falleció o esta partida no tiene ese hermano */
+const muerto=k=>{const q=PARIENTE[String(k).toLowerCase()];if(!P||!q)return false;
+ return(P.muertos||[]).includes(q)||(q.startsWith('herman')&&!(P.hermanos||['hermana']).includes(q))};
+const sortearHermanos=()=>{const x=Math.random();return x<.25?[]:x<.55?['hermana']:x<.85?['hermano']:['hermana','hermano']};
+const efecto=(f)=>{if(f.p)P.plata=Math.max(0,P.plata+f.p);if(f.m)P.moral=clamp(P.moral+f.m);if(f.e)P.energia=clamp(P.energia+f.e);
+ for(const k of['dt','comp','fans','prensa'])if(f[k])P.rel[k]=clamp(P.rel[k]+f[k]);
+ if(f.les&&chance(f.les)){P.lesion=ri(2,4);toast('Se agravó: quedás afuera')}
+ if(f.riesgo&&chance(.3)){P.lesion=ri(4,8);P.rel.fans=clamp(P.rel.fans-20);diario('Control positivo',`${P.apodo} fue suspendido.`,'mal')}};
+/* modal con reloj: si no decidís, queda la opción por defecto */
+function urgente(html,ops,def){const pr=modal(html+'<p class="mute" id="reloj-d"></p>',ops);let n=20;
+ const t=setInterval(()=>{const el=document.getElementById('reloj-d');if(!el)return clearInterval(t);el.textContent=`Decidí ya: ${n} s`;if(n--<=0){clearInterval(t);document.querySelector(`#mg button[data-i="${def}"]`)?.click()}},1000);
+ return pr.then(r=>{clearInterval(t);return r})}
+async function perdida(quien){const [nom,texto]={mascota:['Toto','Toto, tu perro de toda la vida, se murió esta mañana.'],vieja:['tu vieja','Te llaman temprano. Tu mamá falleció.'],viejo:['tu viejo','Te llaman de madrugada. Tu papá falleció.'],hermana:['tu hermana','Hubo un accidente. Tu hermana falleció.'],hermano:['tu hermano','Hubo un accidente. Tu hermano falleció.']}[quien];
+ P.muertos=[...(P.muertos||[]),quien];
+ const r=await modal(`<h2>${quien==='mascota'?'Adiós, Toto':'Una noticia muy dura'}</h2><p>${texto}</p>`,['Parar esta semana','Jugar igual, por '+nom]);
+ P.moral=clamp(P.moral-(quien==='mascota'?15:40));
+ if(r===0){P.duelo=1;P.rel.dt=clamp(P.rel.dt+(quien==='mascota'?-3:0))}else P.rel.comp=clamp(P.rel.comp+6);
+ wa('DT',quien==='mascota'?'Me enteré lo de tu perro. Arriba':'Lo siento muchísimo. Tomate el tiempo que precises, estamos contigo');
+ wa('Compañeros','Acá estamos para lo que necesites, hermano')}
+async function eventoGrande(){const k=sem().sk;if(P.rollSem===k)return false;P.rollSem=k;
+ if(P.durosOff!==true){const vivos=['mascota','vieja','viejo','hermana','hermano'].filter(x=>x==='mascota'?!(P.muertos||[]).includes(x):!muerto(x));
+  /* como mucho una pérdida por temporada */
+  if(P.perdidaT!==P.temporada){const q=vivos.find(x=>chance({mascota:.004,vieja:.0006,viejo:.0006,hermana:.0004,hermano:.0004}[x]));if(q){P.perdidaT=P.temporada;await perdida(q);return true}}}
+ if(!P.soborno&&P.dia<6&&chance(.012)){const pago=local(600);
+  const r=await urgente(`<h2>Número desconocido</h2><p>“Jugá mal el domingo y son ${pago}. La mitad ahora. Nadie se entera.”</p>`,['Denunciar','Ignorar','Aceptar'],1);
+  if(r===0){P.rel.dt=clamp(P.rel.dt+6);P.rel.prensa=clamp(P.rel.prensa+4);toast('Avisaste al club y a la Mutual')}
+  else if(r===2){P.soborno={k,club:P.club};P.plata+=300;toast('Te depositaron la mitad')}else toast('Bloqueaste el número');return true}
+ const x=DILEMAS.find(d=>!(P.vistos||[]).includes(d[0]+P.temporada)&&(d[0]!=='novia'||P.dia<5)&&(d[0]!=='boliche'||P.dia===5)&&chance(d[1]));
+ if(!x){if(P.dia<5)P.rollSem=null;return false}
+ P.vistos=[...(P.vistos||[]).slice(-20),x[0]+P.temporada];
+ const r=await urgente(`<h2>${x[2]}</h2><p>${x[3]}</p>`,x[4].map(o=>o[0]),x[4].length>2?0:1),o=x[4][r];efecto(o[1]);toast(o[2]);
+ if(x[0]==='novia'&&r===0&&!P.dh[P.dia])P.dh[P.dia]='falta';return true}
+/* después del partido: ¿cumpliste el arreglo? */
+function resolverSoborno(R,jugo){const s=P.soborno;if(!s)return;P.soborno=null;if(!jugo){wa('Desconocido','No jugaste. Quiero mi plata');P.plata=Math.max(0,P.plata-300);return}
+ if(R<50){P.plata+=300;toast('Llegó la otra mitad')}else{P.moral=clamp(P.moral-15);wa('Desconocido','Te dije mal. Esto no queda así')}
+ if(chance(.3)){P.lesion=ri(6,12);P.rel.fans=clamp(P.rel.fans-35);P.rel.dt=clamp(P.rel.dt-30);diario('Escándalo de arreglo',`${P.apodo} fue suspendido por recibir plata para jugar mal.`,'mal')}}
+/* ===== LA NOVIA Y LA FAMILIA PROPIA (solo mayor de edad) ===== */
+/* [mensaje, costo] */
+const PEDIDOS=[['Amor no llego con el alquiler, me ayudás?',120],['Se me rompió el celu 😭',90],['Me anoto en un curso, me das una mano con la cuota?',60],['Es el cumple de mamá, ponés para el regalo?',30],['Nos vamos el finde a Rocha? Pagás vos',150],['Vi unas botas divinas…',70]];
+async function eventoNovia(){const k=sem().sk;if(P.novSem===k||P.age<18)return false;P.novSem=k;
+ if(P.amor===undefined)P.amor=60;
+ const amor=n=>{P.amor=clamp(P.amor+n)};
+ if(P.hijo){const h=P.hijo;
+  if(h.nombre){P.plata=Math.max(0,P.plata-25);
+   if(chance(.06)){const r=await urgente(`<h2>${h.nombre} tiene fiebre</h2><p>Es de noche y mañana hay actividad.</p>`,['Quedarte despierto','Dormir'],1);efecto(r===0?{e:-20,m:3}:{m:-6});amor(r===0?8:-10);return true}}
+  else if(++h.semanas>=30){h.nombre=pick(['Mateo','Benjamín','Thiago','Emma','Olivia','Isabella']);efecto({m:25,e:-10});amor(10);
+   diario('Nació '+h.nombre,`${P.apodo} está de festejo: llegó ${h.nombre}.`,'bien');wa('Compañeros',`Felicidades! Bienvenido ${h.nombre} 👶🏻`);msj('familia','Mamá',`Ay ${h.nombre}!! Es divino. Cuando lo llevás`);
+   await modal(`<h2>👶🏻 Nació ${h.nombre}</h2><p>Todo salió bien.</p>`,['Qué alegría']);return true}}
+ if(!P.novia)return false;
+ if(!P.hijo&&P.amor>50&&chance(.006)){const r=await modal(`<h2>${esc(P.novia)}</h2><p>“Tengo que contarte algo… Estoy embarazada.”</p>`,['Qué felicidad!','Me asusta, pero estoy contigo','Necesito tiempo']);
+  P.hijo={semanas:0};efecto({m:[10,3,-10][r]});amor([15,8,-25][r]);msj('novia',P.novia,['Lloro. Te amo','Yo también tengo miedo, juntos sí','Ah. Bueno'][r]);return true}
+ if(chance(.07)){const[t,c]=pick(PEDIDOS);msj('novia',P.novia,t);
+  const r=await modal(`<h2>${esc(P.novia)}</h2><p>“${t}”</p><p class="mute">Sale ${local(c)}</p>`,['Pagar todo','Pagar la mitad','No puedo']);
+  const pago=[c,c/2,0][r];if(pago>P.plata){amor(-4);toast('No te alcanzó la plata')}else{P.plata-=pago;amor([6,1,-8][r])}
+  if(P.amor<15){msj('novia',P.novia,'Creo que hasta acá llegamos. Cuidate');toast(`${P.novia} te dejó`);efecto({m:-20});P.novia=P.conocida=null;P.amor=60}
+  return true}
+ return false}
+async function eventoAzar(){const k=sem().sk;
+ if(await eventoNovia()||await eventoGrande()){check();save();return hogar('cal')}
+ /* llueve más en invierno */
+ const mes=hoyJuego().getMonth();
+ if(P.dia<6&&obligatorio(P.dia)&&chance(mes>=4&&mes<=8?.09:.04)){P.dh[P.dia]='lluvia';toast('🌧️ Diluvió: se suspendió la práctica');save();return hogar('cal')}
+ if(P.evSem===k)return;
+ const u=P.ultimo,perdio=u&&u.gf<u.gc,tabla=(P.tabla||[]).slice().sort((a,b)=>b.pts-a.pts),pos=tabla.findIndex(r=>r.n===P.club),mal=pos>=0&&pos>=tabla.length*2/3;
+ if(P.dtTemp!==P.temporada&&chance(P.fecha>5&&mal?.03:.002)){P.evSem=k;P.dtTemp=P.temporada;P.rel.dt=50;P.racha=0;
+  diario('Cambio de técnico',`${P.club} cambió de DT. El nuevo arranca de cero con todo el plantel.`,'mal');wa('DT','Buenas, soy el nuevo DT. Acá el puesto se gana en la semana')}
+ else if(chance(perdio||P.rel.comp<35?.07:.02)){P.evSem=k;
+  const r=await modal('<h2>Lío en el vestuario</h2><p>Dos compañeros se están por ir a las manos.</p>',['Separarlos','Bancar a tu amigo','Hacerte el distraído']);
+  if(r===0){const ok=chance(.75);P.rel.comp=clamp(P.rel.comp+(ok?6:-2));P.rel.dt=clamp(P.rel.dt+(ok?3:0));toast(ok?'Calmaste las aguas':'Ligaste un codazo y no te lo agradecieron')}
+  else if(r===1){P.rel.comp=clamp(P.rel.comp+(chance(.5)?4:-6));P.rel.dt=clamp(P.rel.dt-3);toast('Ahora medio vestuario te mira de reojo')}
+  else{P.rel.comp=clamp(P.rel.comp-2);toast('Zafaste, pero se notó')}}
+ else if(chance(P.seg>2000?.05:.015)){P.evSem=k;const pago=80+ri(0,8)*20;
+  const r=await modal(`<h2>Tu representante</h2><p>“Crack, tengo una publicidad medio rara. Pagan ${local(pago)} por grabar hoy, sin contrato.”</p>`,['Agarrar','Pasar']);
+  if(r===0){if(chance(.65)){P.plata+=pago;toast('Te pagaron. Salió un aviso de colchones')}else{P.rel.fans=clamp(P.rel.fans-6);P.rel.prensa=clamp(P.rel.prensa-4);toast('Era trucha: no te pagaron y quedaste pegado')}}
+  else toast('Mejor prevenir')}
+ else return;
+ check();save();hogar('cal')}
+function pasarDia(){sem();if(P.dia<6&&(P.dh[P.dia]||!obligatorio(P.dia))){P.dia++;P.energia=clamp(P.energia+4);save();hogar('cal');eventoAzar()}}
+function calHTML(){sem();const d=P.dia,hecho=P.dh[d],ob=obligatorio(d),b=(a,t,p)=>`<button class="w ${p?'p':''}" onclick="${a}">${t}</button>`;
+ const marca={ok:'✅',extra:'💪',falta:'❌',descanso:'😴',lluvia:'🌧️'};
+ const tira=DIAS.map((n,i)=>`<div style="flex:1;text-align:center;padding:6px 0;border-radius:8px;${i===d?'background:#1f6b35;color:#fff':''}"><small>${n.slice(0,2)}</small><br>${i===6?'⚽':marca[P.dh[i]]||(obligatorio(i)?'🏃':'·')}</div>`).join('');
+ let acciones;
+ if(d===6)acciones=b('previa()','Jugar partido',1);
+ else if(!hecho)acciones=ob?b("accionDia('ir')",'Ir a entrenar',1)+b("accionDia('faltar')",'Faltar'):b("accionDia('extra')",'Entrenar por mi cuenta',1)+b("accionDia('descanso')",'Descansar');
+ else acciones=(hecho==='ok'?b("accionDia('extra')",'Quedarme a hacer extra'):'')+b('pasarDia()','Pasar al día siguiente',1);
+ const prox=(P.fixture||[]).slice(P.fecha,P.fecha+5).map((r,i)=>`<div class="row sp"><span>${fechaPartido(P.fecha+i).toLocaleDateString('es-UY',{day:'numeric',month:'short'})}</span><b>${esc(r)}</b></div>`).join('');
+ return `<div class="card"><h3>${diaTexto(hoyJuego()).replace(/^./,x=>x.toUpperCase())} ${hoyJuego().getFullYear()}</h3><div style="display:flex;gap:2px">${tira}</div></div>
+ <div class="card"><h3>${d===6?'Día de partido':ob?'Práctica obligatoria':'Día libre'}</h3><p class="mute">Energía ${Math.round(P.energia)}${P.faltas?` · Faltas esta semana: ${P.faltas}`:''}</p>${acciones}</div>
+ ${P.hijo?`<div class="card">👶🏻 ${P.hijo.nombre?`${P.hijo.nombre} · gastos ${local(25)} por semana`:`Embarazo: semana ${P.hijo.semanas} de 30`}</div>`:''}
+ <div class="card"><h3>Próximos partidos</h3>${prox}</div>
+ <div class="card"><button class="w" onclick="P.durosOff=!P.durosOff;save();hogar('cal')">Eventos de pérdidas: ${P.durosOff?'apagados':'activados'}</button></div>`}
+const horaYa=()=>P&&P.fixture?horaJuego():new Date().toTimeString().slice(0,5);
 function celular(app){
  const nw=sinLeer(),a=APPS.find(x=>x[0]===app);
  if(app==='wa')return`<div class="fono chat">${chatHTML()}</div>`;
@@ -2291,9 +2497,9 @@ function celular(app){
  const vistos=[],avisos=[];for(const m of P.wa){if(avisos.length===3)break;if(m.mio||m.leido)continue;const k=chatDe(m);if(!CHATS[k]||vistos.includes(k))continue;vistos.push(k);avisos.push([k,m])}
  const rival=P.fixture&&P.fixture[P.fecha];
  return`<div class="fono inicio-cel"><div class="arriba"><b>Fecha ${P.fecha+1}</b><button onclick="hogar('inicio')">Cerrar ✕</button></div>
- <div class="reloj"><b>${horaYa()}</b><small>${new Date().toLocaleDateString('es-UY',{weekday:'long',day:'numeric',month:'long'})}</small></div>
+ <div class="reloj"><b>${horaYa()}</b><small>${diaTexto(hoyJuego())}</small></div>
  ${rival?`<button class="widget" onclick="previa()"><small>PRÓXIMO PARTIDO</small><b>${esc(P.club)} vs ${esc(rival)}</b><span>${P.ultimo?`Último: ${P.ultimo.gf}-${P.ultimo.gc} vs ${esc(P.ultimo.rival)}`:'Tocá para jugar'}</span></button>`:''}
- <div class="avisos">${avisos.map(([k,m])=>`<button onclick="abrirChat('${k}')">${avatarChat(k,34)}<div><b>${esc(nombreChat(k))}</b><small>${esc((m.de!==nombreChat(k)?m.de+': ':'')+m.t)}</small></div><i>${m.h||''}</i></button>`).join('')||'<p>Sin mensajes nuevos</p>'}</div>
+ <div class="avisos">${avisos.map(([k,m])=>`<button onclick="abrirChat('${k}')">${avatarChat(k,34)}<div><b>${esc(nombreChat(k))}</b><small>${esc((m.de.toLowerCase()!==nombreChat(k).toLowerCase()?m.de+': ':'')+m.t)}</small></div><i>${m.h||''}</i></button>`).join('')||'<p>Sin mensajes nuevos</p>'}</div>
  <div class="apps">${APPS.map(([k])=>`<button onclick="CHAT=null;hogar('${k}')">${icono(k,nw[k])}${nombreApp(k)}</button>`).join('')}</div></div>`}
 /* ----- chat ----- */
 const caraDT=n=>`<svg viewBox="0 0 48 48" width="${n}" height="${n}"><circle cx="24" cy="24" r="24" fill="#25313a"/><path d="M6 46c2-20 34-20 36 0z" fill="#101418"/><circle cx="24" cy="20" r="10" fill="#d99e72"/><path d="M14 19c-1-14 21-14 20 0-4-6-15-6-20 0z" fill="#2b1b10"/><path d="M18 25c2 7 10 7 12 0l-3 1h-6z" fill="#3a271a"/><path d="M19 33l5 8 5-8" stroke="#ddd" stroke-width="1.5" fill="none"/></svg>`;
@@ -2310,6 +2516,13 @@ function miniatura(tipo,auto){
  if(tipo==='entreno'){c.fillStyle='#9fd4ee';c.fillRect(0,0,240,90);pasto(90);for(const[x,y]of[[34,150],[205,128],[190,205]]){c.fillStyle='#ff7a1a';c.beginPath();c.moveTo(x,y-28);c.lineTo(x+13,y);c.lineTo(x-13,y);c.fill()}pen(2,115,222,.8)}
  else if(tipo==='gol'){trib();pasto(160);c.strokeStyle='#fff';c.lineWidth=5;c.strokeRect(14,70,212,100);fest(0,FEST[0].length-2,120,228,.78)}
  else if(tipo==='botines'){c.fillStyle='#2a7f36';c.fillRect(0,0,240,240);pasto(120);balon(c,185,165,38,0);const col=boot(P.botin).c||'#c6ff2e';for(const[x,y]of[[20,120],[60,165]]){c.fillStyle=col==='#222'?'#b6ff3c':col;c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+25,y-6,x+45,y+10);c.quadraticCurveTo(x+100,y+18,x+112,y+38);c.lineTo(x+4,y+38);c.closePath();c.fill();c.fillStyle='#111';c.fillRect(x+4,y+37,108,7);for(let i=0;i<5;i++)c.fillRect(x+10+i*22,y+43,8,7)}}
+ else if(['gym','mate','asado','playa','estudio'].includes(tipo)){
+  const R=(col,x,y,w,h)=>{c.fillStyle=col;c.fillRect(x,y,w,h)},O=(col,x,y,r)=>{c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  if(tipo==='gym'){R('#2b2f36',0,0,240,240);R('#454b55',0,180,240,60);pen(0,120,226,.75);R('#ccc',25,135,190,8);for(const x of[20,38,192,210])R('#111',x,110,12,58)}
+  else if(tipo==='mate'){R('#e9d8b4',0,0,240,240);R('#8a5a32',0,160,240,80);O('#6b3f1f',90,135,45);R('#ccc',48,92,84,12);c.strokeStyle='#aaa';c.lineWidth=7;c.beginPath();c.moveTo(95,100);c.lineTo(130,35);c.stroke();R('#2f6f5e',160,60,45,110);R('#ddd',168,40,29,22)}
+  else if(tipo==='asado'){R('#3a2418',0,0,240,240);for(let i=0;i<18;i++)O(i%2?'#ff7a1a':'#ffc23a',15+i*13,210+i*7%20,10);for(let y=80;y<=170;y+=18)R('#999',20,y,200,4);for(const[x,y]of[[40,86],[130,104],[70,136]]){c.fillStyle='#8c3b22';c.beginPath();c.roundRect(x,y,70,28,12);c.fill()}}
+  else if(tipo==='playa'){R('#8fd3f4',0,0,240,120);R('#1d7fb8',0,110,240,50);R('#f0d495',0,160,240,80);O('#ffe14a',195,40,24);pen(0,110,228,.7)}
+  else{R('#31435c',0,0,240,240);R('#8a5a32',0,165,240,75);R('#fff',45,120,75,60);R('#eee',122,120,75,60);for(let y=132;y<175;y+=10){R('#889',53,y,58,3);R('#889',130,y,58,3)}R('#e0322f',180,60,22,60)}}
  else if(tipo==='equipo'){trib();pasto(130);[[40,175],[95,175],[150,175],[205,175],[68,232],[175,232]].forEach(([x,y])=>pen(0,x,y,.42));pen(0,121,236,.48)}
  else if(tipo==='hinchada'){trib();c.fillStyle='#0004';c.fillRect(0,0,240,240);pasto(205);fest(1%FEST.length,FEST[1%FEST.length].length-1,120,236,.82)}
  else if(tipo==='auto'){c.fillStyle='#f2a15a';c.fillRect(0,0,240,150);c.fillStyle='#343a40';c.fillRect(0,150,240,90);c.fillStyle=auto||'#e0322f';c.beginPath();c.roundRect(30,120,185,55,18);c.roundRect(70,85,100,50,22);c.fill();c.fillStyle='#bfe6ff';c.fillRect(85,95,32,26);c.fillRect(123,95,32,26);for(const x of[70,180]){c.fillStyle='#111';c.beginPath();c.arc(x,178,22,0,7);c.fill();c.fillStyle='#ccc';c.beginPath();c.arc(x,178,9,0,7);c.fill()}}
@@ -2326,12 +2539,11 @@ function fotosHTML(){
  const v=VER_FOTO!==null&&grilla[VER_FOTO];let detalle='';
  if(v){const p=v.i!==undefined?P.posts[v.i]:null;
   detalle=`<div class="visor"><div class="cabfoto"><button onclick="VER_FOTO=null;hogar()" aria-label="Volver">←</button><b>Publicación</b></div><img src="${miniatura(v.k,v.auto)}" alt=""><div class="pie">${p?`<b>♥ ${p.likes.toLocaleString('es-UY')}</b><p><b>${usuario}</b> ${esc(p.t)}</p><p><b>${esc(p.fan)}</b> ${esc(p.com)}</p>${(p.mas||[]).map(([u,c])=>`<p><b>${esc(u)}</b> ${esc(c)}</p>`).join('')}${p.resp?`<p><b>${usuario}</b> ${esc(p.resp)}</p>`:`<div class="rapidas"><button onclick="responder(${v.i},0)">Agradecer</button><button onclick="responder(${v.i},1)">Chicanear</button><button onclick="responder(${v.i},2)">Agrandarte</button></div>`}`:`<p><b>${usuario}</b> ${v.t}</p>`}</div></div>`}
- const pub=[['botines','Botines'],['entreno','Entrenando'],...(P.autos.length?[['auto','Con el auto']]:[]),...(P.age>=18?[['noche','De noche']]:[])];
  return`<div class="cabfoto"><button onclick="hogar('cel')" aria-label="Volver">←</button><b>${usuario}</b></div>
  <div class="rollo"><div class="perfil"><div class="aro">${face(84)}</div><div><b>${grilla.length}</b>publicaciones</div><div><b>${Math.round(P.seg).toLocaleString('es-UY')}</b>seguidores</div><div><b>84</b>seguidos</div></div>
  <div class="bio"><b>${esc(P.apodo)}</b><br>${P.age} años | ${P.pos} | ${esc(P.club)} (${P.div})<br>⚽${DB.platino?' Leyenda Platino':''}<br>${P.cumple?`🎂 ${P.cumple.d} de ${MESES[P.cumple.m-1].toLowerCase()}`:'<button onclick="ponerCumple()">🎂 Poner mi cumpleaños</button>'}</div>
  <div class="botones"><button onclick="document.querySelector('.elegir').hidden^=1">Publicar foto</button><button onclick="hogar('pulso')">Qué dicen de mí</button></div>
- <div class="botones elegir" hidden>${pub.map(([k,n])=>`<button onclick="postear('${k}')">${n}</button>`).join('')}</div>
+ <div class="botones elegir" hidden>${botonesPost()}</div>
  <div class="destacadas"><button onclick="hogar('botines')"><i><img src="${miniatura('botines')}" alt=""></i>Botines</button><button onclick="hogar('club')"><i>${escudo(myClub(),46)}</i>Club</button></div>
  <div class="grilla">${grilla.map((g,n)=>`<button onclick="VER_FOTO=${n};hogar()" aria-label="Ver foto ${n+1}"><img src="${miniatura(g.k,g.auto)}" alt=""></button>`).join('')}</div></div>${detalle}`}
 const anillo=(v,max,col,ico)=>`<svg viewBox="0 0 44 44" width="58" height="58"><circle cx="22" cy="22" r="18" fill="none" stroke="#ffffff1c" stroke-width="5"/><circle cx="22" cy="22" r="18" fill="none" stroke="${col}" stroke-width="5" stroke-linecap="round" stroke-dasharray="${113*clamp(v/max,0,1)} 113" transform="rotate(-90 22 22)"/><text x="22" y="27" text-anchor="middle" font-size="14">${ico}</text></svg>`;
@@ -2361,7 +2573,7 @@ function gustar(t){t=document.createElement('textarea').appendChild(document.cre
 function publicar(e){e.preventDefault();const t=document.getElementById('tw').value.trim();if(!t)return;
  const s=P.temporada*100+P.fecha;if(P.flags.tw===s)return toast('Ya publicaste esta semana');P.flags.tw=s;
  const g=Math.round(15+P.seg*.02);P.tw=[{t,l:Math.round(P.seg*.2)+5},...(P.tw||[])].slice(0,6);P.seg+=g;hogar();const x=P.tw[0];comentarIA('Twitter',t,3).then(c=>{if(!c||!c.length)return;x.r=c;save();if(document.querySelector('.cabpulso'))hogar()})}
-function finanzasHTML(){return`<div class="card" style="text-align:center"><div class="mute">Saldo</div><div class="big">${money(P.plata)}</div><div class="mute">Sueldo semanal ${money(P.sueldo)}</div></div><div class="card"><h3>Movimientos</h3>${(P.mov||[]).map(m=>`<div class="row sp"><span class="mute">T${m.t} · fecha ${m.f}</span><b style="color:${m.d>0?'#39ff6a':'#ff5d5d'}">${m.d>0?'+':'-'} ${money(Math.abs(m.d))}</b></div>`).join('')||'<p class="mute">Todavía no hay movimientos.</p>'}</div>`}
+function finanzasHTML(){return`<div class="card" style="text-align:center"><div class="mute">Saldo</div><div class="big">${money(P.plata)}</div><div class="mute">Sueldo semanal ${money(P.sueldo)}</div></div>${deudasHTML()}<div class="card"><h3>Movimientos</h3>${(P.mov||[]).map(m=>`<div class="row sp"><span class="mute">T${m.t} · fecha ${m.f}</span><b style="color:${m.d>0?'#39ff6a':'#ff5d5d'}">${m.d>0?'+':'-'} ${money(Math.abs(m.d))}</b></div>`).join('')||'<p class="mute">Todavía no hay movimientos.</p>'}</div>`}
 function noticiasHTML(){const n=P.news||[];return paperHTML()+n.slice(P.diario?1:0).map(x=>`<div class="card"><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p><div class="mute">Temporada ${x.t}</div></div>`).join('')}
 function hogar(t){tab=t||tab;check();
   if(P.persVisto){const c={...P.persCambio};for(const k in P.pers){const d=P.pers[k]-P.persVisto[k];if(d)c[k]=d}P.persCambio=c}P.persVisto={...P.pers};save();
@@ -2407,7 +2619,7 @@ club:()=>clubHTML(),
 liga:()=>ligaHTML(),
 wa:()=>{const h=`<div class="card"><h3>Escribirle al DT</h3><div class="g3"><button onclick="pedirDT('tit')">Ser titular</button><button onclick="pedirDT('pen')">Penales</button><button onclick="pedirDT('tl')">Tiros libres</button></div></div>`+(P.wa.map((m,i)=>`<div class="msg"><b>${esc(m.de)}</b>${m.leido?'':' ·  nuevo'}<div>${esc(m.t)}</div>${m.oferta?`<button class="w p" onclick="verOferta(${i})">Ver oferta</button>`:''}</div>`).join('')||'<p class="mute">Sin mensajes.</p>');P.wa.forEach(m=>m.leido=true);save();return h},
 ig:()=>`<div class="card row">${face(60)}<div><h3>@${esc(P.apodo.toLowerCase().replace(/\s/g,''))}</h3><div>${Math.round(P.seg).toLocaleString('es-UY')} seguidores ${DB.platino?'· Leyenda Platino':''}</div></div></div>
- <div class="g2"><button onclick="postear('botines')">Foto con botines</button><button onclick="postear('entreno')">Entrenando</button>${P.autos.length?'<button onclick="postear(\'auto\')">Foto con el auto</button>':''}${P.age>=18?'<button onclick="postear(\'noche\')">Foto de noche</button>':''}</div>
+ <div class="g2">${botonesPost()}</div>
  ${P.posts.map((p,i)=>`<div class="card"><div style="text-align:center">${face(80,{auto:p.auto})}</div><p>${esc(p.t)}</p><div class="mute">♥ ${p.likes.toLocaleString('es-UY')}</div><p><b>${esc(p.fan)}:</b> ${esc(p.com)}</p>${(p.mas||[]).map(([u,c])=>`<p><b>${esc(u)}</b> ${esc(c)}</p>`).join('')}${p.resp?`<p class="mute">Vos: ${esc(p.resp)}</p>`:`<div class="g3"><button onclick="responder(${i},0)">Agradecer</button><button onclick="responder(${i},1)">Chicanear</button><button onclick="responder(${i},2)">Agrandarte</button></div>`}</div>`).join('')}`,
 vida:()=>{const u=P.flags.semana===P.temporada*100+P.fecha,inv=P.rel.comp>=55,a=(k,n,e)=>`<button ${u||e?'disabled':''} onclick="semana('${k}')">${n}</button>`;
  return `<div class="card"><h3>Tu semana</h3><p class="mute">${u?'Ya hiciste tu plan de la semana.':'Elegí un plan antes del próximo partido.'}</p><div class="g2">${a('descanso','Descansar')}${a('entreno','Entrenar')}${a('play','Play con el plantel',!inv)}${a('playa','Playa',!inv)}${a('compras','Compras',!inv)}${P.age>=18?a('casino','Casino',!inv)+a('baile','Baile',!inv)+a('yate','Yate',!inv):''}</div>${inv?'':'<p class="mute">Con mejor relación con el plantel te invitan a salir.</p>'}</div>
@@ -2415,7 +2627,7 @@ vida:()=>{const u=P.flags.semana===P.temporada*100+P.fecha,inv=P.rel.comp>=55,a=
 botines:()=>botinesHTML(false),
 cap:()=>{const r=reqCap();return `<div class="card"><h3>${P.cap||'Todavía no sos capitán'}</h3>${r.map(([n,ok])=>`<div>${ok?'✅':'⬜'} ${n}</div>`).join('')}</div><div class="card"><h3>Qué te da</h3><p>Ordenar a un compañero dónde correr en los pases y centros, bono en el sueldo y por victoria, charla antes del partido, más pases, más seguidores, mejor traspaso, Momento Capitán en el último tramo y camino corto a leyenda.</p><h3>Qué te exige</h3><p>Si perdés te critican más, arreglás las peleas del vestuario y la fiesta con malos partidos te cuesta la cinta.</p>${P.cap?'<button class="w" onclick="defender()">Defender a un compañero en la prensa</button>':''}</div>`},
 sel:()=>{const d=P.selDebut,cambio=puedeCambiar();return `<div class="card"><h3>Selección de ${PAISES[P.nac]}</h3>${[['Sub 18','s18','Menor de 18 y media de 80'],['Sub 20','s20','Menor de 20 y media de 83'],['Primera','may','Media de 88']].map(([n,k,r])=>`<div class="row sp" style="margin:8px 0"><span><b>${n}</b><div class="mute">${r} en los últimos 5</div></span><span>${d[k]?'✅ Debutaste':'⬜'}</span></div>`).join('')}<p class="mute">Las convocatorias salen tres veces por temporada.</p></div>${cambio?`<div class="card"><h3>¿Querés representar a ${PAISES[P.nac]} o a ${PAISES[cambio]}?</h3><div class="g2"><button onclick="hogar()">${PAISES[P.nac]}</button><button class="p" onclick="cambiarSel('${cambio}')">${PAISES[cambio]}</button></div><p class="mute">Se traba cuando debutás en Primera.</p></div>`:''}`},
-inicio:()=>inicioHTML(),diario:()=>noticiasHTML(),pulso:()=>pulsoHTML(),fit:()=>fitHTML(),finanzas:()=>finanzasHTML(),compras:()=>comprasHTML()};
+inicio:()=>inicioHTML(),diario:()=>noticiasHTML(),pulso:()=>pulsoHTML(),fit:()=>fitHTML(),finanzas:()=>finanzasHTML(),cal:()=>calHTML(),compras:()=>comprasHTML()};
 
 function puedeCambiar(){if(P.selDebut.may||P.liga===P.nac)return null;const r=P.residencia[P.liga];if(!r)return null;return r.anos>=(r.edad<18?3:5)?P.liga:null}
 function cambiarSel(p){P.nac=p;P.flags.cambioSel=1;toast('Ahora representás a '+PAISES[p]);hogar()}
@@ -2431,11 +2643,18 @@ function reqCap(){return[['3 temporadas en el club y 21 años',P.temporadasClub>
 function defender(){if(P.flags.defendio===P.temporada*100+P.fecha)return toast('Ya hablaste esta semana');P.flags.defendio=P.temporada*100+P.fecha;P.rel.comp=clamp(P.rel.comp+5);P.rel.prensa=clamp(P.rel.prensa-2);P.pers.picante=clamp(P.pers.picante+4);toast('El vestuario te banca');hogar()}
 
 /* ===== INSTAGRAM Y VIDA ===== */
-function postear(k){const s=P.temporada*100+P.fecha;if(P.flags.post===s)return toast('Ya subiste una foto esta semana');P.flags.post=s;
- const hot=(P.ult.at(-1)||60)>=75,g=Math.round((20+P.seg*.04)*(hot?2:1));
- P.seg+=k==='noche'&&!hot?-g:g;if(k==='noche'){P.pers.fiesta=clamp(P.pers.fiesta+6);if(!hot)P.rel.fans=clamp(P.rel.fans-4)}else P.rel.fans=clamp(P.rel.fans+2);
- if(k==='entreno')P.pers.fiesta=clamp(P.pers.fiesta-4);
- P.posts.unshift({k,t:{botines:'Nuevas armas 👟',entreno:'Sin descanso 💪',auto:'Paseíto 🚗',noche:'Noche de amigos 🌙'}[k],auto:k==='auto'?P.autos.at(-1).c:null,likes:Math.round(P.seg*rnd(.15,.5)),fan:pick(['la_tia_del_5','hincha_fiel','el_colo_92','barra_y_bombo','vecina.marta']),
+/* qué se puede subir: [botón, texto de la foto] */
+const POSTEOS={gol:['Festejo','Se grita con el alma ⚽'],equipo:['Con el plantel','Los de siempre 🤝'],botines:['Botines','Nuevas armas 👟'],entreno:['Entrenando','Sin descanso 💪'],gym:['En el gym','Sumando fierros 🏋️'],estadio:['La cancha','Mi lugar en el mundo 🏟️'],hinchada:['La hinchada','Gracias por el aguante 🙌'],mate:['Mate','Unos mates y a descansar 🧉'],asado:['Asado','Domingo como tiene que ser 🔥'],playa:['En la playa','Recargando pilas 🌊'],estudio:['Estudiando','También hay que meterle a los libros 📚'],auto:['Con el auto','Paseíto 🚗'],noche:['De noche','Noche de amigos 🌙']};
+const botonesPost=()=>`<input id="pie" maxlength="100" aria-label="Texto de la foto" placeholder="Escribí tu texto (opcional)" style="width:100%;font:500 16px var(--b);padding:8px;border-radius:8px;margin-bottom:8px">`+Object.entries(POSTEOS).filter(([k])=>(k!=='auto'||P.autos.length)&&(k!=='noche'||P.age>=18)).map(([k,[n]])=>`<button onclick="postear('${k}')">${n}</button>`).join('');
+function postear(k){const s=P.temporada*100+P.fecha;if(P.flags.post!==s){P.flags.post=s;P.flags.nposts=0}
+ const n=P.flags.nposts||0;if(n>=3)return toast('Ya subiste 3 fotos esta semana');P.flags.nposts=n+1;
+ const mio=(document.getElementById('pie')?.value||'').trim();
+ const hot=(P.ult.at(-1)||60)>=75,g=Math.round((20+P.seg*.04)*(hot?2:1)/(n?4:1));
+ P.seg+=k==='noche'&&!hot?-g:g;
+ /* solo la primera de la semana mueve la relación; la noche y el entreno cuentan siempre */
+ if(k==='noche'){P.pers.fiesta=clamp(P.pers.fiesta+6);if(!hot)P.rel.fans=clamp(P.rel.fans-4)}else if(!n)P.rel.fans=clamp(P.rel.fans+2);
+ if((k==='entreno'||k==='gym'||k==='estudio')&&!n)P.pers.fiesta=clamp(P.pers.fiesta-4);
+ P.posts.unshift({k,t:mio||POSTEOS[k][1],auto:k==='auto'?P.autos.at(-1).c:null,likes:Math.round(P.seg*rnd(.15,.5)),fan:pick(['la_tia_del_5','hincha_fiel','el_colo_92','barra_y_bombo','vecina.marta']),
   com:pick(hot?['¡Sos un crack!','Ídolo, no te vayas más','Qué partidazo, por favor']:['Menos fotos y más goles 😅','Dale que vos podés','¿Y el gol para cuándo?'])});
  P.posts=P.posts.slice(0,12);VER_FOTO=0;hogar('ig');const p=P.posts[0];comentarIA('Instagram',p.t,1).then(c=>{if(!c||!c.length)return;[p.fan,p.com]=c[0];save();if(document.querySelector('.fono.fotos'))hogar('ig')})}
 function responder(i,k){P.posts[i].resp=['¡Gracias por el aguante! 🙌','Anotá, que el domingo te lo dedico 😏','Ya me van a pedir autógrafo'][k];
@@ -2443,29 +2662,29 @@ function responder(i,k){P.posts[i].resp=['¡Gracias por el aguante! 🙌','Anot�
 function semana(k){P.flags.semana=P.temporada*100+P.fecha;
  const e=(en,mo,co,fi,pl=0)=>{P.energia=clamp(P.energia+en);P.moral=clamp(P.moral+mo);P.rel.comp=clamp(P.rel.comp+co);P.pers.fiesta=clamp(P.pers.fiesta+fi);P.plata=Math.max(0,P.plata+pl)};
  if(k==='descanso')e(25,3,0,-3);if(k==='entreno'){e(-10,0,1,-6);P.rel.dt=clamp(P.rel.dt+3);ganarXP(25)}
- if(k==='play')e(8,8,5,0);if(k==='playa')e(10,10,5,2);if(k==='compras')e(0,9,4,2,-600);
- if(k==='casino')e(-8,6,5,10,ri(-2500,1500));if(k==='baile')e(-18,12,8,12,-300);if(k==='yate')e(-6,15,7,9,-1500);
+ if(k==='play')e(8,8,5,0);if(k==='playa')e(10,10,5,2);if(k==='compras')e(0,9,4,2,-120);
+ if(k==='casino')e(-8,6,5,10,ri(-2500,1500));if(k==='baile')e(-18,12,8,12,-60);if(k==='yate')e(-6,15,7,9,-300);
  if(['casino','baile','yate'].includes(k)&&chance(.3)){P.flags.escandalo=(P.flags.escandalo||0)+1;P.rel.dt=clamp(P.rel.dt-10);P.rel.fans=clamp(P.rel.fans-6);P.seg=Math.max(0,P.seg-150);P.moral=clamp(P.moral-18);
   diario(k==='casino'?'Lo vieron en el casino':'Escándalo de madrugada',`${P.apodo} salió de noche y en el club no están nada contentos.`,'mal');save();return verDiario()}
  toast('Plan cumplido');hogar()}
-const AUTOS=[{n:'Fitito usado',p:6000,v:1,c:'#c9b458'},{n:'Hatch nuevo',p:25000,v:2,c:'#3d7be0'},{n:'Deportivo',p:90000,v:3,c:'#e0322f'},{n:'Superdeportivo',p:250000,v:4,c:'#ffd200'}];
+const AUTOS=[{n:'Fitito usado',p:4000,v:1,c:'#c9b458'},{n:'Hatch nuevo',p:15000,v:2,c:'#3d7be0'},{n:'Deportivo',p:60000,v:3,c:'#e0322f'},{n:'Superdeportivo',p:200000,v:4,c:'#ffd200'}];
 async function libreta(){const r=await minijuego('conduccion','Examen de manejo: esquivá los conos',.3,{cone:true,me:['#3d7be0','#fff']});
  if(r==='ok'){P.licencia=P.age;P.manejo=clamp(P.manejo+35);toast('¡Libreta aprobada!')}else{P.manejo=clamp(P.manejo+10);toast('Rebotaste. Probá de nuevo.')}hogar('vida')}
 function comprarAuto(i){const a=AUTOS[i];P.plata-=a.p;P.autos.push({...a,meses:0});P.moral=clamp(P.moral+12);toast('¡Auto nuevo!');hogar()}
 function chocar(){if(!P.autos.length)return false;const a=P.autos.at(-1);a.meses=(a.meses||0)+1;
  const p=clamp(.015*a.v+(a.meses<4?.02:0)+.004*(P.autos.length-1)-P.manejo/3000+(P.age-P.licencia>=2?.03:0),.003,.15);
- if(!chance(p))return false;P.flags.escandalo=(P.flags.escandalo||0)+1;P.plata=Math.max(0,P.plata-a.v*800);P.moral=clamp(P.moral-20);P.rel.dt=clamp(P.rel.dt-8);P.manejo=clamp(P.manejo+5);
+ if(!chance(p))return false;P.flags.escandalo=(P.flags.escandalo||0)+1;P.plata=Math.max(0,P.plata-a.v*300);P.moral=clamp(P.moral-20);P.rel.dt=clamp(P.rel.dt-8);P.manejo=clamp(P.manejo+5);
  diario('Chocó el auto',`${P.apodo} chocó su ${a.n.toLowerCase()}. No hubo heridos, pero sí reto del DT.`,'choque');return true}
 
 /* ===== BOTINES ===== */
 let fMarca='Todas',fPoder='';
 let tCat='botines';
-const CASAS=[{n:'Apartamento propio',p:40000,en:4,mo:0,g:100},{n:'Casa con fondo',p:120000,en:7,mo:1,g:300},{n:'Casa en la costa',p:350000,en:10,mo:2,g:900}];
-const gastoCasa=()=>CASAS[P.casa]?.g||0,gastoAutos=()=>P.autos.reduce((t,a)=>t+a.v*50,0);
+const CASAS=[{n:'Apartamento propio',p:40000,en:4,mo:0,g:60},{n:'Casa con fondo',p:120000,en:7,mo:1,g:180},{n:'Casa en la costa',p:350000,en:10,mo:2,g:600}];
+const gastoCasa=()=>CASAS[P.casa]?.g||0,gastoAutos=()=>P.autos.reduce((t,a)=>t+a.v*30,0);
 function comprasHTML(){const carne=P.licencia!==null&&P.age-P.licencia<2,
  item=(t,d,precio,ok,accion,puesto,motivo)=>`<div class="card"><div class="row sp"><b>${t}</b><b>${money(precio)}</b></div><div class="mute">${d}</div>${puesto?'<button class="w on" disabled>Es tu casa</button>':ok&&P.plata>=precio?`<button class="w" onclick="${accion}">Comprar</button>`:`<div class="falta"><small>${motivo||`Te faltan ${money(precio-P.plata)}`}</small></div>`}</div>`;
  return `<div class="card row sp"><span>Tu plata</span><b>${money(P.plata)}</b></div><div class="g3">${[['botines','Botines'],['autos','Autos'],['casas','Casas']].map(([k,n])=>`<button class="${tCat===k?'on':''}" onclick="tCat='${k}';hogar()">${n}</button>`).join('')}</div>`+
- (tCat==='botines'?botinesHTML(true):tCat==='autos'?AUTOS.map((a,i)=>item(a.n,`Sube la moral al comprarlo. Mantenimiento: ${money(a.v*50)} por semana. Con auto podés chocar.`,a.p,P.age>=18&&carne,`comprarAuto(${i})`,false,P.age<18?'Desde los 18':carne?'':'Necesitás la libreta al día (en Vida)')).join('')+`<p class="mute">Tenés: ${P.autos.map(a=>a.n).join(', ')||'ninguno'}</p>`:
+ (tCat==='botines'?botinesHTML(true):tCat==='autos'?AUTOS.map((a,i)=>item(a.n,`Sube la moral al comprarlo. Mantenimiento: ${money(a.v*30)} por semana. Con auto podés chocar.`,a.p,P.age>=18&&carne,`comprarAuto(${i})`,false,P.age<18?'Desde los 18':carne?'':'Necesitás la libreta al día (en Vida)')).join('')+`<p class="mute">Tenés: ${P.autos.map(a=>a.n).join(', ')||'ninguno'}</p>`:
  CASAS.map((c,i)=>item(c.n,`Cada semana: +${c.en} de energía${c.mo?`, +${c.mo} de moral`:''}. Gastos: ${money(c.g)}.`,c.p,P.age>=18,`comprarCasa(${i})`,P.casa===i,P.age<18?'Desde los 18':'')).join('')+'<p class="mute">Vivís en una casa a la vez. Al cambiar no se recupera lo pagado por la anterior. Si no te alcanza para los gastos, esa semana no suma.</p>')}
 function comprarCasa(i){const c=CASAS[i];if(P.plata<c.p)return;P.plata-=c.p;P.casa=i;toast('¡Casa nueva!');hogar()}
 function vestuarioHTML(){const puesto=boot(P.botin)||boot('basico'),n=nivelB(puesto),mios=P.botines.map(boot).filter(Boolean),tengo=mios.filter(b=>b.b!=='Legendario').length, ic=d=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-3px;margin-right:8px" aria-hidden="true">${d}</svg>`,
@@ -2481,11 +2700,11 @@ function botinesHTML(tienda){if(!tienda)return vestuarioHTML();const all=[...BOO
  <div class="logos">${Object.entries(LOGO).map(([k,u])=>`<button class="${fMarca===k?'on':''}" onclick="fMarca=fMarca==='${k}'?'Todas':'${k}';hogar()"><img src="${u}" alt="${k}"></button>`).join('')}</div>`:`<button class="w p" onclick="tCat='botines';hogar('compras')">Comprar más botines</button>`)+`
  <p class="mute">Tenés ${P.botines.filter(x=>boot(x)&&boot(x).b!=='Legendario').length} de 51.</p>
  ${DB.platino&&P.botin==='platino'?`<div class="card"><h3>Elegí los 5 poderes del Platino</h3><div class="g3">${Object.entries(PW).map(([k,v])=>`<button style="font-size:13px" class="${DB.custom.includes(k)?'on':''}" onclick="togglePw('${k}')">${v}</button>`).join('')}</div></div>`:''}
- <div class="g2">${l.map(b=>{const own=P.botines.includes(b.id),hid=b.b==='Legendario'&&!own;return `<div class="card boot" style="margin:0" ${hid?'':`onclick="verBotin('${b.id}')"`}><div style="${hid?'filter:grayscale(1) brightness(.6)':''}">${bootSVG(b,b.id==='basico'?P.colorBasico:null)}</div><b>${hid?'??? legendario':b.n}</b>${nivelB(b)?`<div class="nivel" aria-label="Nivel ${nivelB(b)} de 3">${'●'.repeat(nivelB(b))}<i>${'●'.repeat(3-nivelB(b))}</i></div>`:''}<div class="mute">${hid?b.req:b.p.map(x=>PW[x]).join(' + ')||'Sin poder'}</div>${own?`<button class="w ${P.botin===b.id?'on':''}" onclick="event.stopPropagation();P.botin='${b.id}';hogar()">${P.botin===b.id?'Puesto':'Usar'}</button>`:hid?'':P.plata>=b.price?`<button class="w">${money(b.price)}</button>`:`<div class="falta">${money(b.price)}<small>Te faltan ${money(b.price-P.plata)}</small></div>`}</div>`}).join('')}</div>`}
+ <div class="g2">${l.map(b=>{const own=P.botines.includes(b.id),hid=b.b==='Legendario'&&!own;return `<div class="card boot" style="margin:0" ${hid?'':`onclick="verBotin('${b.id}')"`}><div style="${hid?'filter:grayscale(1) brightness(.6)':''}">${bootSVG(b,b.id==='basico'?P.colorBasico:null)}</div><b>${hid?'??? legendario':b.n}</b>${nivelB(b)?`<div class="nivel" aria-label="Nivel ${nivelB(b)} de 3">${'●'.repeat(nivelB(b))}<i>${'●'.repeat(3-nivelB(b))}</i></div>`:''}<div class="mute">${hid?b.req:b.p.map(x=>PW[x]).join(' + ')||'Sin poder'}</div>${own?`<button class="w ${P.botin===b.id?'on':''}" onclick="event.stopPropagation();P.botin='${b.id}';hogar()">${P.botin===b.id?'Puesto':'Usar'}</button>`:hid?'':P.plata>=b.price?`<button class="w">${local(b.price)}</button>`:`<div class="falta">${local(b.price)}<small>Te faltan ${local(b.price-P.plata)}</small></div>`}</div>`}).join('')}</div>`}
 const nivelB=b=>{if(!b.p.length)return 0;if(b.b==='Legendario')return 3;const i=+b.id.replace(/\D/g,'');return i<3?1:i<7?2:3};
 async function verBotin(id){const b=boot(id),own=P.botines.includes(id),puede=!own&&P.plata>=b.price,n=nivelB(b);
- const op=own?['Usar','Cerrar']:puede?[`Comprar por ${money(b.price)}`,'Cerrar']:['Cerrar'];
- const r=await modal(`<h2>${b.n}</h2>${bootSVG(b,id==='basico'?P.colorBasico:null)}<p>${n?`Nivel ${n} de 3${n>1?': las jugadas salen un poco más fáciles (no cambia los penales).':'.'}`:'Sin poder.'}</p>${b.p.map(x=>`<div>${PW[x]}${x==='ene'||x==='res'?' (todavía sin efecto)':''}</div>`).join('')}${own||puede?'':`<p>Te faltan ${money(b.price-P.plata)}.</p>`}`,op);
+ const op=own?['Usar','Cerrar']:puede?[`Comprar por ${local(b.price)}`,'Cerrar']:['Cerrar'];
+ const r=await modal(`<h2>${b.n}</h2>${bootSVG(b,id==='basico'?P.colorBasico:null)}<p>${n?`Nivel ${n} de 3${n>1?': las jugadas salen un poco más fáciles (no cambia los penales).':'.'}`:'Sin poder.'}</p>${b.p.map(x=>`<div>${PW[x]}${x==='ene'||x==='res'?' (todavía sin efecto)':''}</div>`).join('')}${own||puede?'':`<p>Te faltan ${local(b.price-P.plata)}.</p>`}`,op);
  if(r===0&&own){P.botin=id;hogar()}else if(r===0&&puede)comprar(id);else hogar()}
 function comprar(id){const b=boot(id);if(P.plata<b.price)return;P.plata-=b.price;P.botines.push(id);P.botin=id;hogar()}
 function togglePw(k){const i=DB.custom.indexOf(k);if(i>=0)DB.custom.splice(i,1);else if(DB.custom.length<5)DB.custom.push(k);else return toast('Máximo 5');hogar()}
@@ -2905,6 +3124,8 @@ function quienArranca(){
 function previa(){
  const copa=copaToca();
  if(P.fase==='fin'&&!copa)return finTemporada();
+ if(P.duelo&&!copa){P.duelo=0;simularFecha(golesEquipo(P.club,P.fixture[P.fecha]),golesEquipo(P.fixture[P.fecha],P.club));P.fecha++;P.racha=0;finSemana();save();return P.fase==='fin'?finTemporada():hogar('cal')}
+ if(!P.lesion&&!copa&&sem().dia<6){toast('Primero te toca la semana de entrenamientos');return hogar('cal')}
  if(P.lesion&&copa){P.lesion--;simularT(copa);P.energia=clamp(P.energia+10);save();return hogar('liga')}
  if(P.lesion){P.lesion--;simularFecha(golesEquipo(P.club,P.fixture[P.fecha]),golesEquipo(P.fixture[P.fecha],P.club));P.energia=clamp(P.energia+25);P.fecha++;P.racha=0;finSemana();save();return P.fase==='fin'?finTemporada():hogar('estado')}
  let rival,c=myClub(),sel=P.sel;
@@ -2966,11 +3187,11 @@ async function jugar(){
   if(M.min===45){marcador();feed('— ENTRETIEMPO —','com');await entretiempo()}
   await ritmo(lineas>antes?1700:110)}
  M.min=90;say('fin');await ritmo(2200);terminar()}
-const BEBIDAS=[['Agua',0,6],['Banana',60,15],['Energizante',180,35],['Energizante doble',400,65]];
+const BEBIDAS=[['Agua',0,6],['Banana',2,15],['Energizante',4,35],['Energizante doble',8,65]];
 async function entretiempo(){
  const gasto=M.dentro?Math.round(costo()/2):0;P.energia=clamp(P.energia-gasto);M.gastado=gasto;let tomo=false;
  for(;;){const i=await modal(`<h2>Entretiempo</h2><div class="big">${M.gf} - ${M.gc}</div>${bar('Tu energía',P.energia)}<p class="mute">${M.dentro?`Llevás ${M.goles} goles, ${M.asist} asistencias y ${M.pases} pases.`:'Seguís en el banco. Atento.'}</p><p class="mute">Plata: <b>${money(P.plata)}</b>${tomo?' · Ya recargaste.':' · Podés tomar una cosa. No es obligatorio.'}</p>`,
-   ['Segundo tiempo',...(tomo?[]:BEBIDAS.map(b=>`${b[0]} +${b[2]} · ${b[1]?money(b[1]):'gratis'}`))]);
+   ['Segundo tiempo',...(tomo?[]:BEBIDAS.map(b=>`${b[0]} +${b[2]} · ${b[1]?local(b[1]):'gratis'}`))]);
   if(!i)break;const b=BEBIDAS[i-1];if(P.energia>=100){toast('Ya tenés la energía al máximo');continue}if(P.plata<b[1]){toast('No te alcanza la plata');continue}
   P.plata-=b[1];P.energia=clamp(P.energia+b[2]);tomo=true;marcador();toast('Energía recargada')}
  save()}
@@ -3037,7 +3258,8 @@ function terminar(){
   if(P.cap&&chance(.07)){wa('Compañeros','Se armó lío en el vestuario y todos te miran a vos, capitán.');P.flags.pelea=1}
   if(P.num===10){P.ten[0]=true;if(P.cap)P.ten[3]=true;if(M.goles>=3&&(M.clasico||M.final)&&P.cap)P.ten[4]=P.ten[0]&&P.ten[3]}
  }
- P.plata+=jugo||!M.sel?P.sueldo+bonos:0;
+ P.quedo=false;if(jugo||!M.sel)cobrar(bonos);
+ resolverSoborno(R,jugo);
  const frDT=!jugo?'“Ya te va a tocar.”':R>=85?'“Hoy fue un monstruo. No me lo saquen.”':R>=65?'“Buen partido. Que no se le suba.”':R>=45?'“Cumplió. Quiero más.”':'“Tiene que despertarse o mira de afuera.”';
  const tit=!jugo?`${M.c.n} ${M.gf}, ${M.r.n} ${M.gc}`:M.goles>=4?`¡PÓKER DE ${P.apodo.toUpperCase()}!`:M.goles===3?`¡Hat-trick de ${P.apodo}!`:figura?`${P.apodo}, la figura`:R<40?`Tarde para olvidar de ${P.apodo}`:gano?`${M.c.n} festeja ante ${M.r.n}`:perdio?(P.cap?`Las miradas van al capitán`:`Golpe para ${M.c.n}`):`Empate con sabor a poco`;
  diario(tit,`${M.c.n} ${M.gf} - ${M.gc} ${M.r.n}. ${jugo?`${P.apodo} sumó ${M.goles} gol${M.goles===1?'':'es'}, ${M.asist} asistencia${M.asist===1?'':'s'} y calificación ${R}.`:''} El DT: ${frDT}`,R<40&&jugo?'mal':'bien');
@@ -3057,7 +3279,7 @@ function repeticion(){const el=document.getElementById('rep');
   k+=.012;if(k<=1)requestAnimationFrame(f)})()}
 async function trasPartido(){const r=M.res;
  const nota=motivoNota();if(nota)await entrevista(nota);
- show(`<h2>Noticias</h2>${paperHTML()}<h2>Tu semana</h2><div class="card">${bar('Energía',P.energia,' (gastaste '+r.en+')')}<div class="row sp"><span>Sueldo</span><b>${money(P.sueldo)}</b></div><div class="row sp"><span>Bonos</span><b>${money(r.bonos)}</b></div><div class="row sp"><span>Plata</span><b>${money(P.plata)}</b></div>${gastoCasa()+gastoAutos()?`<div class="row sp mute"><span>Gastos fijos por semana</span><span>${money(gastoCasa()+gastoAutos())}</span></div>`:''}</div>
+ show(`<h2>Noticias</h2>${paperHTML()}<h2>Tu semana</h2>${deudasHTML()}<div class="card">${bar('Energía',P.energia,' (gastaste '+r.en+')')}<div class="row sp"><span>Sueldo</span><b>${P.quedo?'No te pagaron':money(P.sueldo)}</b></div><div class="row sp"><span>Bonos</span><b>${money(r.bonos)}</b></div><div class="row sp"><span>Plata</span><b>${money(P.plata)}</b></div>${gastoCasa()+gastoAutos()?`<div class="row sp mute"><span>Gastos fijos por semana</span><span>${money(gastoCasa()+gastoAutos())}</span></div>`:''}</div>
  ${r.lesion?`<div class="card"><h3 style="color:var(--red)">Lesión</h3>${P.lesion} fecha(s) afuera.</div>`:''}
  <button class="p w" onclick="P.fase==='fin'?finTemporada():hogar('inicio')">Continuar</button>`)}
 /* ===== PRENSA: periodistas fijos, preguntas por IA y banco de respaldo ===== */
@@ -3127,15 +3349,16 @@ const armarCumple=(d,m)=>{d=+d;m=+m;return d&&m&&d<=new Date(2024,m,0).getDate()
 const selCumple=(obj,k,v,lista,titulo)=>`<select aria-label="${titulo}" onchange="${obj}.${k}=this.value" style="flex:1;height:50px;min-width:0;padding:0 10px;font:600 18px var(--b);color:#fff;background:#040b1a;border:2px solid #7fa08a;border-radius:8px"><option value="">${titulo}</option>${lista.map(([x,n])=>`<option value="${x}" ${+v===x?'selected':''}>${n}</option>`).join('')}</select>`;
 const camposCumple=(obj='C',o=C)=>`<div class="campo texto"><span>Cumpleaños</span><div style="display:flex;gap:8px">${selCumple(obj,'cd',o.cd,Array.from({length:31},(_,i)=>[i+1,i+1]),'Día')}${selCumple(obj,'cm',o.cm,MESES.map((n,i)=>[i+1,n]),'Mes')}</div></div>`;
 /* la temporada va de enero a diciembre: cada fecha es un pedazo del año */
-function fechaCumple(){const{d,m}=P.cumple,L=P.fixture.length,dia=(Date.UTC(2025,m-1,d)-Date.UTC(2025,0,0))/864e5;return Math.max(1,Math.min(L-1,Math.ceil(dia/365*L)))}
+function fechaCumple(){const{d,m}=P.cumple,L=P.fixture.length,dif=(new Date(2026+(P.temporada||1),m-1,d)-fechaPartido(0))/864e5;return Math.max(1,Math.min(L-1,Math.ceil(dif/7)))}
 const esCumple=()=>!!P.cumple&&P.cumpleSem===P.temporada*100+P.fecha;
 const textoCumple=()=>esCumple()?`HOY es el cumpleaños del jugador (${P.cumple.d} de ${MESES[P.cumple.m-1].toLowerCase()}): cumple ${P.age} años.`:'';
 const SALUDOS={vieja:['Feliz cumple mi amor','Te hice la torta que te gusta'],viejo:['Feliz cumpleaños campeón','Que cumplas muchos más'],hermana:['feliz cumpleee','y mi torta?'],
+  hermano:['feliz cumple bo','hoy pagás vos'],
   familia:['Mamá: Feliz cumple, mi vida','Papá: Felicidades campeón'],primada:['Juli: Feliz cumpleee!!! 🥳','Fede: Feliz cumple'],plantel:['Capi: Feliz cumple! Hoy traés las facturas 🎂','El 5: Felicidades che 👏'],
   barrio:['El Colo: Feliz cumple, viejo. Invitás vos','Nacho: Un año más y seguís igual de malo 😅'],novia:['Feliz cumple amor','Te veo a la noche'],dt:['Feliz cumpleaños','Que lo pases lindo. Abrazo'],
   fans:['¡Feliz cumple, crack! La hinchada te banca'],marca:['¡Feliz cumpleaños! Te mandamos un regalo de parte de la marca.'],repre:['Feliz cumple. Hoy disfrutá, mañana hablamos.']};
 async function saludarCumple(){
-  const ids=['vieja','viejo','hermana','primada','plantel','barrio','dt'];
+  const ids=['vieja','viejo','hermana','hermano','primada','plantel','barrio','dt'];
   if(P.novia)ids.unshift('novia');else ids.push('familia');
   ['fans','marca','repre'].forEach(k=>{if(P.wa.some(m=>chatDe(m)===k))ids.push(k)});
   const partida=P,semana=P.cumpleSem;
@@ -3180,7 +3403,7 @@ function semanaRival(){
 const DECISIONES=[
   ['Cumpleaños del Colo','Tus amigos del barrio se juntan la noche antes de la práctica.',['Voy un rato',{moral:7,energia:-10,dt:-2},'La pasaste bien y llegaste justo.'],['Me quedo descansando',{energia:10,moral:-3},'El Colo se quejó, pero dormiste.']],
   ['Ravioles en casa','Mamá cocina el domingo y el preparador físico ofrece un turno extra.',['Voy a lo de mamá',{moral:8,energia:5},'Volviste con un táper.'],['Entreno extra',{dt:5,energia:-12},'El DT anotó el esfuerzo.']],
-  ['Propaganda de barrio','Una panadería te ofrece plata por grabar un video.',['Acepto',{plata:600,fans:3,energia:-8},'El video anda dando vueltas.'],['Ahora no',{comp:2,energia:4},'Te concentraste en lo tuyo.']],
+  ['Propaganda de barrio','Una panadería te ofrece plata por grabar un video.',['Acepto',{plata:120,fans:3,energia:-8},'El video anda dando vueltas.'],['Ahora no',{comp:2,energia:4},'Te concentraste en lo tuyo.']],
   ['Líos en el vestuario','Un compañero llegó tarde y te pide que digas que venía con vos.',['Lo cubro',{comp:8,dt:-4},'El plantel te lo agradece. El DT sospecha.'],['No miento',{dt:5,comp:-5},'El DT valora la honestidad.']],
   ['Visita a la escuela','Te invitan a charlar con los gurises de tu escuela.',['Voy',{fans:7,prensa:3,energia:-7},'Firmaste hasta una mochila.'],['No llego',{energia:6,fans:-3},'Quedó para otra.']]];
 const DEC_CUMPLE=['¡Es tu cumpleaños!','Hay partido cerca y la familia y los amigos quieren festejar.',['Festejo a lo grande',{moral:15,energia:-25,dt:-5,comp:6},'Fiestón. Las piernas lo van a sentir.'],['Torta y a dormir',{moral:5,energia:8,dt:3},'Soplaste las velitas temprano.']];
@@ -3190,7 +3413,7 @@ function sortearDecision(){
 async function decidir(){
   if(!P||P.pend===undefined||P.pend===null||tab!=='inicio'||!document.querySelector('.cab')||document.getElementById('mg'))return;
   const id=P.pend,[t,x,...ops]=id==='cumple'?DEC_CUMPLE:DECISIONES[id];
-  const nota=e=>Object.entries(e).map(([k,v])=>`${v>0?'+':''}${k==='plata'?money(v):v+' '+({energia:'energía',moral:'moral',dt:'DT',comp:'plantel',fans:'hinchas',prensa:'prensa'}[k])}`).join(', ');
+  const nota=e=>Object.entries(e).map(([k,v])=>`${v>0?'+':''}${k==='plata'?local(v):v+' '+({energia:'energía',moral:'moral',dt:'DT',comp:'plantel',fans:'hinchas',prensa:'prensa'}[k])}`).join(', ');
   const partida=P,i=await modal(`<h3>${t}</h3><p>${x}</p>`,ops.map(o=>`${o[0]}<br><small>${nota(o[1])}</small>`));
   if(P!==partida||P.pend!==id)return;
   P.pend=null;aplicar(ops[i][1]);if(id==='cumple'&&!i)P.pers.fiesta=clamp(P.pers.fiesta+8);
@@ -3218,6 +3441,7 @@ async function imagenResumen(){
 
 /* ===== CALENDARIO: convocatorias, ofertas, fin de temporada ===== */
 function finSemana(){
+ semanaDeudas();
  avanzarMundo(P.fecha/Math.max(1,P.fixture.length));
  const casa=CASAS[P.casa];if(casa&&P.plata>=casa.g){P.plata-=casa.g;P.energia=clamp(P.energia+casa.en);P.moral=clamp(P.moral+casa.mo)}P.plata=Math.max(0,P.plata-gastoAutos());
  P.energia=clamp(P.energia+14);P.moral=clamp(P.moral+(70-P.moral)*.08);
@@ -3233,9 +3457,9 @@ function ofertas(){const a=P.ult.reduce((x,y)=>x+y,0)/(P.ult.length||1);if(a<55)
  let divs=a>=80?['A']:a>=68?['A','B']:['B','C'];if(P.div==='C'&&a<85)divs=divs.map(d=>d==='A'?'B':d);
  const paises=a>=78&&P.age>=17?[P.liga,pick(Object.keys(PAISES))]:[P.liga];
  const pool=paises.flatMap(p=>(SUDA.includes(p)?['A']:divs).flatMap(d=>clubs(p,d))).filter(c=>c.n!==P.club&&(a>=84||!isBig(c.p,c.n))).sort(()=>Math.random()-.5).slice(0,n);
- pool.forEach(c=>{const sueldo=Math.round(({A:2500,B:1200,C:550}[c.d]*(isBig(c.p,c.n)?2.5:1)*(a/70)*(P.cap?1.25:1)*(P.clubXP>=80?1.2:1))/50)*50;
+ pool.forEach(c=>{const sueldo=Math.round(nivelSueldo(c.p)*({A:2500,B:1200,C:550}[c.d]*(isBig(c.p,c.n)?2.5:1)*(a/70)*(P.cap?1.25:1)*(P.clubXP>=80?1.2:1))*trato(c.p,c.n,c.d).f/10)*10*(trato(c.p,c.n,c.d).paga===3?0:1);
   const prest=chance(.25);
-  wa(prest?'Representante':'Presidente',`${c.n} (${PAISES[c.p]}, ${c.d}) te quiere ${prest?'a préstamo':'comprar'}. Ofrecen ${money(sueldo)} por semana.`,{oferta:{p:c.p,n:c.n,prest,temp:P.temporada,base:{sueldo,gol:Math.round(sueldo*.15),asist:Math.round(sueldo*.1),victoria:Math.round(sueldo*.1),firma:sueldo*3,venta:prest?0:5},extra:{sueldo:0,gol:0,asist:0,victoria:0,firma:0,venta:0},paciencia:ri(3,5)+(P.cap?1:0)}})});
+  wa(prest?'Representante':'Presidente',`${c.n} (${PAISES[c.p]}, ${c.d}) te quiere ${prest?'a préstamo':'comprar'}. Ofrecen ${money(sueldo)} por semana. ${FAMA[trato(c.p,c.n,c.d).paga]}.`,{oferta:{p:c.p,n:c.n,prest,temp:P.temporada,base:{sueldo,gol:Math.round(sueldo*.15),asist:Math.round(sueldo*.1),victoria:Math.round(sueldo*.1),firma:sueldo*3,venta:prest?0:5},extra:{sueldo:0,gol:0,asist:0,victoria:0,firma:0,venta:0},paciencia:ri(3,5)+(P.cap?1:0)}})});
  toast('Te llegaron ofertas al WhatsApp')}
 let OF=null;
 function verOferta(i){const m=P.wa[i],o=m.oferta;OF=i;if(o.temp!==P.temporada){delete m.oferta;toast('La oferta venció');return hogar('wa')}
