@@ -3472,9 +3472,16 @@ function negociar(k){const o=P.wa[OF].oferta;o.paciencia--;
  if(o.paciencia<0){delete P.wa[OF].oferta;wa('Representante',`${o.n} se cansó y retiró la oferta.`);return hogar('wa')}
  if(chance(.8-o.extra[k]*.25+(P.cap?.1:0)))o.extra[k]++;else toast('El club dijo que no');save();verOferta(OF)}
 function rechazar(){delete P.wa[OF].oferta;P.clubXP=clamp(P.clubXP+3);hogar('wa')}
+/* al fichar a mitad de año, el club nuevo llega con las fechas anteriores ya jugadas */
+function ponerAlDia(semana){const mensajes=P.wa.slice();
+ if(P.fase==='fin')P.fase='juego';
+ const meta=P.c?semana:Math.min(semana,P.fixture.length-1);
+ while(P.fecha<meta){const rival=P.fixture[P.fecha];simularFecha(golesEquipo(P.club,rival),golesEquipo(rival,P.club));P.fecha++;cierraApertura();
+  if(P.fecha>=P.fixture.length&&!avanzarC()){P.fase='fin';break}}
+ P.wa=mensajes}
 function aceptar(){const o=P.wa[OF].oferta;
  if(o.prest)P.prestamo={p:P.liga,n:P.club,sueldo:P.sueldo,div:P.div};else P.prestamo=null;
- const avance=P.fecha/P.fixture.length,prev=P.num;unirse(o.p,o.n,valor(o,'sueldo'));P.fecha=Math.min(Math.round(avance*P.fixture.length),P.fixture.length-1);
+ const semana=P.fecha,prev=P.num;unirse(o.p,o.n,valor(o,'sueldo'));ponerAlDia(semana);
  P.bonos={gol:valor(o,'gol'),asist:valor(o,'asist'),victoria:valor(o,'victoria'),firma:valor(o,'firma'),venta:o.prest?0:valor(o,'venta')};
  P.plata+=P.bonos.firma;P.num=prev>11?prev:ri(14,30);setTimeout(()=>entrevista('fichaje'),600);P.flags.traspasos=1;P.moral=clamp(P.moral+10);
  P.wa.forEach(m=>delete m.oferta);copasAlLlegar();
