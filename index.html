@@ -475,7 +475,7 @@ VE:{A:"Academia Puerto Cabello:#001c6f:#b86844|Anzoátegui FC:#5a8ea5:#515a5e|Ca
 MX:{A:'América:#ffd200:#12398f|Chivas:#c8102e:#ffffff|Cruz Azul:#1d4fa0:#ffffff|Pumas:#12284c:#c9a227|Tigres:#ffd200:#1d4fa0|Monterrey:#12398f:#ffffff|Toluca:#c8102e:#ffffff|Santos Laguna:#0a7a3b:#ffffff|Pachuca:#1d4fa0:#ffffff|León:#0a7a3b:#ffffff',
 B:'Atlante:#7a0f2b:#1d3f8f|Morelia:#ffd200:#c8102e|Leones Negros:#7a0f2b:#ffd200|Venados:#0a7a3b:#ffd200|Tapatío:#c8102e:#ffffff|Correcaminos:#ff7a1a:#1d3f8f|Dorados:#ffd200:#111111|Cimarrones:#c8102e:#111111|Tampico Madero:#7ab8e8:#ffffff|Celaya:#ffffff:#7ab8e8',
 C:'Irapuato:#c8102e:#ffffff|Zacatecas:#c8102e:#ffffff|Durango:#0a7a3b:#ffffff|Orizaba:#1d4fa0:#ffffff|Inter Playa:#111111:#7ab8e8|Colima:#c8102e:#ffffff|Tuxtla:#0a7a3b:#ffd200|Uruapan:#0a7a3b:#ffffff|Cuautla:#c8102e:#ffd200|Acapulco:#1d4fa0:#ffd200'}};
-const clubs=(p,d)=>!CL[p][d]?[]:CL[p][d].split('|').map(s=>{const[n,c1,c2]=s.split(':');return{n,c1,c2,p,d}});
+let clubs=(p,d)=>!CL[p][d]?[]:CL[p][d].split('|').map(s=>{const[n,c1,c2]=s.split(':');return{n,c1,c2,p,d}});
 const club=(p,n)=>['A','B','C'].flatMap(d=>clubs(p,d)).find(c=>c.n===n);
 const GRANDES={UY:['Nacional','Peñarol'],AR:['River Plate','Boca Juniors'],ES:['FC Barcelona','Real Madrid'],BR:['Flamengo','Palmeiras'],MX:['América','Chivas'],BO:['Bolívar','The Strongest'],CL:['Colo Colo','Universidad de Chile'],CO:['Atlético Nacional','Millonarios'],EC:['Liga de Quito','Barcelona SC'],PY:['Club Olimpia','Cerro Porteño'],PE:['Universitario','Alianza Lima'],VE:['Caracas FC','Deportivo Táchira']};
 const SUDA=['BO','CL','CO','EC','PY','PE','VE'];
@@ -2353,7 +2353,7 @@ MX:{'América':82,'Chivas':77,'Cruz Azul':79,'Tigres':79,'Monterrey':79,'Toluca'
 /* los que no están en la lista toman el nivel de su divisional */
 /* niveles de club */
 for(const[p,l]of Object.entries({"AR":{"Boca Juniors":90,"River Plate":87,"Independiente":86,"Estudiantes de La Plata":85,"Racing Club":82,"Lanús":79,"San Lorenzo":78,"Vélez Sarsfield":78,"Argentinos Juniors":76,"Rosario Central":76,"Huracán":74,"Belgrano":73,"Defensa y Justicia":72,"Independiente Rivadavia":72,"Platense":72,"Talleres":72,"Arsenal de Sarandí":71,"Newell's Old Boys":71,"Banfield":70,"Colón":70,"Quilmes":70,"Central Córdoba de Santiago":69,"Gimnasia La Plata":69,"Instituto":69,"Patronato":69,"Tigre":69,"Atlético Tucumán":68,"Deportivo Riestra":68,"Godoy Cruz":68,"Unión":68,"Barracas Central":67,"Estudiantes de Río Cuarto":67,"Gimnasia Mendoza":67,"Sarmiento":67,"Aldosivi":66,"Chacarita":66,"Ferro":66,"Gimnasia de Jujuy":65,"San Martín de Tucumán":65,"All Boys":63,"Atlanta":63,"San Martín de San Juan":63,"Temperley":63,"Almagro":62,"Atlético de Rafaela":62,"Chaco For Ever":62,"Deportivo Madryn":62,"Deportivo Morón":62,"Nueva Chicago":62,"Defensores de Belgrano":61,"Deportivo Maipú":61,"Estudiantes de Buenos Aires":61,"Gimnasia y Tiro de Salta":61,"Los Andes":61,"Racing de Córdoba":61,"Agropecuario":60,"Almirante Brown":60,"Central Norte":60,"Güemes de Santiago del Estero":60,"Mitre de Santiago del Estero":60,"San Miguel":60,"San Telmo":60,"Tristán Suárez":60,"Ciudad de Bolívar":59,"Midland":58,"Brown de Adrogué":55,"Acassuso":54,"Argentino de Merlo":54,"Argentino de Quilmes":53,"Colegiales":53,"Defensores Unidos":53,"Deportivo Armenio":52,"Deportivo Merlo":52,"San Martín de Burzaco":52,"Talleres de Remedios de Escalada":52,"Villa Dálmine":52,"Dock Sud":51,"Flandria":51,"UAI Urquiza":51,"Camioneros":50,"Comunicaciones":50,"Excursionistas":50,"Liniers":50,"Sportivo Italiano":50,"Ituzaingó":49,"Laferrere":49,"Villa San Carlos":49,"Real Pilar":48},"BR":{"Flamengo":90,"Palmeiras":90,"Cruzeiro":85,"São Paulo":85,"Botafogo":84,"Santos":84,"Corinthians":83,"Grêmio":83,"Atlético Mineiro":82,"Fluminense":81,"Internacional":81,"Vasco da Gama":80,"Athletico Paranaense":77,"Bahia":77,"Coritiba":72,"Mirassol":72,"Red Bull Bragantino":72,"Ceará":71,"Chapecoense":71,"Goiás":71,"Fortaleza":70,"Sport":70,"Avaí":68,"Remo":68,"América-MG":67,"Vitória":67,"Atlético Goianiense":66,"Criciúma":66,"Cuiabá":66,"Juventude":66,"Novorizontino":66,"Ponte Preta":66,"Vila Nova":66,"Guarani":65,"Paysandu":65,"Santa Cruz":65,"Figueirense":64,"Portuguesa":64,"Botafogo-SP":63,"CRB":63,"Londrina":63,"Náutico":63,"Operário-PR":63,"São Bernardo":62,"Ferroviária":61,"Ituano":61,"Athletic Club":60,"Brusque":60,"Caxias":60,"Inter de Limeira":60,"Maringá":60,"Volta Redonda":60,"Botafogo PB":59},"UY":{"Peñarol":88,"Nacional":86,"Liverpool":75,"Defensor Sporting":74,"Boston River":69,"Danubio":69,"Montevideo City Torque":69,"Cerro Largo":68,"Montevideo Wanderers":68,"Juventud":66,"Bella Vista":65,"Rampla Juniors":64,"Central Español":63,"Cerro":63,"Progreso":63,"Albion":62,"Racing":62,"Deportivo Maldonado":60,"Fénix":60,"River Plate":60,"Plaza Colonia":59,"Rentistas":59,"Miramar Misiones":58,"Atenas":56,"Villa Española":56,"Cerrito":55,"Sud América":55,"Tacuarembó":55,"Uruguay Montevideo":54,"La Luz":53,"Colón":52,"Huracán":52,"Oriental":51,"Paysandú":51,"Villa Teresa":50,"Huracán Buceo":45,"Deportivo Colonia":44,"Frontera Rivera":44,"Rocha":44,"Artigas":43,"Durazno":43,"Platense":43,"Alto Perú":42,"Basáñez":42,"Bella Italia":42,"Deportivo Italiano":42,"Deutscher":42,"Mar de Fondo":42,"Salto":42,"Canadian":41,"Deportivo LSM":41,"Parque del Plata":41,"Potencia":41,"Lito":40,"Los Halcones":40,"Salus":40,"Los Gorriones":39,"Terremoto":39},"PY":{"Club Olimpia":85,"Cerro Porteño":77,"Libertad":76,"Guaraní":73,"Nacional Asunción":69,"Sportivo Luqueño":67,"Sportivo Trinidense":66,"Sportivo Ameliano":64,"2 de Mayo":63,"Deportivo Recoleta":63,"Rubio Ñú":63,"Sportivo San Lorenzo":62},"CL":{"Colo Colo":83,"Universidad de Chile":80,"Universidad Católica":76,"Huachipato":71,"Audax Italiano":70,"Coquimbo Unido":70,"Everton CD":70,"O'Higgins":70,"Palestino":70,"Cobresal":67,"La Serena":67,"Deportes Concepcion":65,"Unión La Calera":65,"Ñublense":65,"Universidad de Concepción":64,"Deportes Limache":63},"CO":{"Atlético Nacional":82,"Millonarios":77,"Independiente Santa Fe":76,"América de Cali":75,"Deportivo Cali":74,"Independiente Medellín":74,"Once Caldas":74,"Atlético Junior":73,"Deportes Tolima":72,"Atlético Bucaramanga":71,"Cúcuta Deportivo":69,"Deportivo Pasto":68,"Deportivo Pereira":68,"Boyacá Chicó FC":67,"Águilas Doradas":65,"Alianza FC":64,"Fortaleza CEIF":63,"Jaguares de Córdoba":63,"Llaneros FC":63,"Internacional de Bogotá":62},"EC":{"Liga de Quito":80,"Independiente del Valle":79,"Barcelona SC":76,"Emelec":73,"Aucas":70,"Deportivo Cuenca":69,"Universidad Católica (Quito)":69,"Delfín":67,"Macará":67,"Técnico Universitario":67,"Orense":66,"Mushuc Runa":65,"Libertad":64,"Guayaquil City FC":63,"Leones":63,"Manta F.C.":62},"PE":{"Universitario":78,"Alianza Lima":76,"Sporting Cristal":75,"Cienciano del Cusco":73,"Melgar":73,"Cusco FC":69,"Sport Boys":69,"Sport Huancayo":68,"Deportivo Garcilaso":67,"ADT":65,"Alianza Atlético":65,"Atlético Grau":65,"UTC":65,"Comerciantes Unidos":63,"Deportivo Moquegua":62,"FC Cajamarca":62,"Juan Pablo II":62,"Los Chankas":62},"BO":{"Bolívar":75,"The Strongest":73,"Always Ready":72,"Blooming":70,"Oriente Petrolero":68,"Aurora":67,"Nacional Potosí":67,"Real Potosí":67,"Guabirá":65,"GV San José":65,"Independiente Petrolero":65,"San Antonio Bulo Bulo":64,"Real Tomayapo":63,"Universitario de Vinto":62,"ABB":60,"Real Oruro":60},"VE":{"Caracas FC":72,"Deportivo Táchira":72,"Carabobo":70,"Zamora FC":69,"Deportivo La Guaira":67,"Portuguesa":67,"Estudiantes de Mérida":66,"Academia Puerto Cabello":65,"Metropolitanos":65,"Monagas SC":65,"Trujillanos":65,"Anzoátegui FC":63,"Universidad Central":63,"Rayo Zuliano":62}}))NIVELES[p]={...NIVELES[p],...l};
-const fuerza=n=>(NIVELES[P.liga]||{})[n]??{A:66,B:54,C:44}[(club(P.liga,n)||{}).d||P.div];
+const fuerza=n=>((NIVELES[P.liga]||{})[n]??{A:66,B:54,C:44}[(club(P.liga,n)||{}).d||P.div])+deltaN(P.liga,n);
 /* goles de a contra b: cuanto más fuerte, más goles */
 function golesEquipo(a,b){const media=1.25*Math.exp((fuerza(a)-fuerza(b))/25),tope=Math.exp(-Math.min(media,4));let k=0,p=Math.random();while(p>tope&&k<7){k++;p*=Math.random()}return k}
 /* ===== DIVISIONAL C DE URUGUAY: formato 2026 ===== */
@@ -2485,15 +2485,12 @@ const CONMEBOL=['AR','BO','BR','CL','CO','EC','PY','PE','UY','VE'];
 const NOM_COPA={lib:'Libertadores',sud:'Sudamericana'};
 const NOM_ET={F1:'Fase 1',F2:'Fase 2',F3:'Fase 3',P1:'Primera Fase',G:'Grupos',PO:'Playoff de octavos',8:'Octavos',4:'Cuartos',2:'Semifinal',F:'Final'};
 const copaViva=()=>P.copa&&!P.copa.fin&&P.copa.club===P.club&&P.copa.temp===P.temporada;
-const copaToca=()=>!P.sel&&(P.fase==='fin'||P.fecha>(P.ultC||0))?pendiente():null;
+const copaToca=()=>{inicio26();return!P.sel&&(P.fase==='fin'||P.fecha>(P.ultC||0))?pendiente():null};
 /* cupos 2027. tabla: nombres en orden final; d: campeones ya conocidos. Cupo repetido: corre al siguiente */
-function clasificaCopa(tabla,d={}){const k=P.copa,yo=P.club;
- if(k&&k.campeon&&k.club===yo&&k.temp===P.temporada)return{t:'lib',e:'G'};
- if(P.div!=='A'||!CONMEBOL.includes(P.liga))return null;
- const p=P.liga,T=d.campeon?[d.campeon,...tabla.filter(n=>n!==d.campeon)]:tabla,usados={};
+function clasificaCopa(tabla,d){const p=d.pais,yo=d.yo,T=d.campeon?[d.campeon,...tabla.filter(n=>n!==d.campeon)]:tabla,usados={};
  /* copas: si no la ganó el jugador, la gana otro de arriba */
  const otro=no=>pick(T.slice(0,8).filter(n=>n!==yo&&n!==no));
- const copa=i=>{const c=(P.nac_c||[])[i];if(!c||c.club!==yo||c.temp!==P.temporada){const g=otro();return[g,otro(g)]}
+ const copa=i=>{const w=(P.campNac||[]).find(x=>x.temp===P.temporada&&x.p===p&&x.d===i);if(w)return[w.n,otro(w.n)];const c=(P.nac_c||[])[i];if(p!==P.liga||!c||c.club!==yo||c.temp!==P.temporada){const g=otro();return[g,otro(g)]}
   if(c.campeon)return[yo,otro()];const g=otro();return[g,c.sub?yo:otro(g)]};
  const mete=(n,t,e)=>{if(!n||usados[n])n=T.find(x=>!usados[x]);if(n)usados[n]={t,e}};
  const lib=(e,n)=>mete(n,'lib',e),sud=(e,n)=>mete(n,'sud',e),resto=(n,e)=>{while(n--)sud(e)};
@@ -2509,7 +2506,44 @@ function clasificaCopa(tabla,d={}){const k=P.copa,yo=P.club;
   lib('F2',gana);sud('P1',gana===a?b:a);resto(3,'P1')}
  else if(p==='BO'){lib('G');lib('G');lib('F2',g);lib('F1');const c=!usados[sub];if(c)sud('P1',sub);resto(c?3:4,'P1')}
  else{lib('G');lib('G');lib('F2');lib('F1',p==='PE'?null:g);resto(4,'P1')}
- return usados[yo]||null}
+ return usados}
+/* los cupos son de cada club: se calculan para todos los países al cerrar la temporada */
+function repartirCupos(tabla,d){const m={};
+ CONMEBOL.forEach(p=>{const mio=p===P.liga&&P.div==='A',nivel=n=>((NIVELES[p]||{})[n]??60)+Math.random()*12;
+  const L=P.mundo&&P.mundo.ligas[p+'|A'];
+  const T=mio?tabla:L?ordenM(L.t).map(r=>r.n):clubs(p,'A').map(c=>[c.n,nivel(c.n)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  const u=clasificaCopa(T,mio?{...d,pais:p,yo:P.club}:{pais:p,yo:'',...(L?{campeon:L.campeon,ape:L.ape,cla:L.cla}:{})});
+  for(const n in u)m[p+'|'+n]=u[n]});
+ const h=P.holder;if(h&&h.temp===P.temporada)m[h.p+'|'+h.n]={t:'lib',e:'G'};
+ P.cupos={temp:P.temporada+1,m}}
+const miCupo=()=>P.cupos&&P.cupos.temp===P.temporada&&P.div==='A'&&P.cupos.m[P.liga+'|'+P.club]||null;
+/* al llegar a un club se juegan sus copas */
+function copasAlLlegar(){P.ultC=P.fecha;
+ if(P.temporada===1){P.copa=undefined;inicio26();return}
+ iniciarCopa(miCupo());iniciarNac()}
+/* ===== COPAS 2027 REALES (temporada 2) ===== */
+const R27={"LG":[["AR","Boca Juniors"],["AR","Belgrano"],["AR","Platense"],["AR","River Plate"],["AR","Rosario Central"],["AR","Argentinos Juniors"],["BR","Palmeiras"],["BR","Flamengo"],["BR","Cruzeiro"],["BR","Fluminense"],["BR","Bahia"],["BR","Grêmio"],["BO","Always Ready"],["BO","Bolívar"],["CL","Colo Colo"],["CL","Universidad de Chile"],["CO","Atlético Junior"],["CO","Independiente Santa Fe"],["EC","Independiente del Valle"],["EC","Macará"],["PY","Club Olimpia"],["PY","Nacional Asunción"],["PE","Alianza Lima"],["PE","Universitario"],["UY","Peñarol"],["UY","Liverpool"],["VE","Metropolitanos"],["VE","Carabobo"]],"SG":[["AR","Gimnasia La Plata"],["AR","Vélez Sarsfield"],["AR","Instituto"],["AR","Lanús"],["AR","Estudiantes de La Plata"],["AR","Barracas Central"],["BR","Red Bull Bragantino"],["BR","Vasco da Gama"],["BR","Atlético Mineiro"],["BR","São Paulo"],["BR","Corinthians"],["BR","Coritiba"]],"F1":[[["BO","Real Potosí"],["PE","Melgar"]],[["VE","Deportivo La Guaira"],["UY","Nacional"]],[["PY","Deportivo Recoleta"],["EC","Universidad Católica (Quito)"]]],"F2":[[["CL","Coquimbo Unido"],["CO","América de Cali"]],[["F1","0"],["BR","Athletico Paranaense"]],[["F1","1"],["VE","Deportivo Táchira"]],[["EC","Aucas"],["UY","Montevideo City Torque"]],[["F1","2"],["PY","Libertad"]],[["AR","Independiente Rivadavia"],["BO","The Strongest"]],[["PE","Sport Huancayo"],["CO","Atlético Nacional"]],[["CL","Everton CD"],["BR","Santos"]]],"P1":[[["BO","Nacional Potosí"],["BO","Aurora"]],[["BO","Guabirá"],["BO","Oriente Petrolero"]],[["CL","Universidad Católica"],["CL","La Serena"]],[["CL","Ñublense"],["CL","Deportes Limache"]],[["CO","Independiente Medellín"],["CO","Once Caldas"]],[["CO","Deportivo Cali"],["CO","Atlético Bucaramanga"]],[["EC","Libertad"],["EC","Liga de Quito"]],[["EC","Guayaquil City FC"],["EC","Barcelona SC"]],[["PY","Guaraní"],["PY","Cerro Porteño"]],[["PY","Sportivo Ameliano"],["PY","Sportivo Trinidense"]],[["PE","Cienciano del Cusco"],["PE","Sporting Cristal"]],[["PE","Cusco FC"],["PE","Deportivo Garcilaso"]],[["UY","Montevideo Wanderers"],["UY","Deportivo Maldonado"]],[["UY","Albion"],["UY","Racing"]],[["VE","Universidad Central"],["VE","Portuguesa"]],[["VE","Estudiantes de Mérida"],["VE","Academia Puerto Cabello"]]]};
+const R26={"LG":[["BR","Flamengo"],["AR","Estudiantes de La Plata"],["PE","Cusco FC"],["CO","Independiente Medellín"],["UY","Nacional"],["PE","Universitario"],["CL","Coquimbo Unido"],["CO","Deportes Tolima"],["BR","Fluminense"],["BO","Bolívar"],["VE","Deportivo La Guaira"],["AR","Independiente Rivadavia"],["AR","Boca Juniors"],["BR","Cruzeiro"],["CL","Universidad Católica"],["EC","Barcelona SC"],["UY","Peñarol"],["BR","Corinthians"],["CO","Independiente Santa Fe"],["AR","Platense"],["BR","Palmeiras"],["PY","Cerro Porteño"],["CO","Atlético Junior"],["PE","Sporting Cristal"],["EC","Liga de Quito"],["AR","Lanús"],["BO","Always Ready"],["BR","Mirassol"],["EC","Independiente del Valle"],["PY","Libertad"],["AR","Rosario Central"],["VE","Universidad Central"]],"SG":[["CO","América de Cali"],["AR","Tigre"],["EC","Macará"],["PE","Alianza Atlético"],["BR","Atlético Mineiro"],["PE","Cienciano del Cusco"],["VE","Academia Puerto Cabello"],["UY","Juventud"],["BR","São Paulo"],["CO","Millonarios"],["UY","Boston River"],["CL","O'Higgins"],["BR","Santos"],["AR","San Lorenzo"],["EC","Deportivo Cuenca"],["PY","Deportivo Recoleta"],["AR","Racing Club"],["VE","Caracas FC"],["BO","Independiente Petrolero"],["BR","Botafogo"],["BR","Grêmio"],["CL","Palestino"],["UY","Montevideo City Torque"],["AR","Deportivo Riestra"],["PY","Club Olimpia"],["BR","Vasco da Gama"],["CL","Audax Italiano"],["AR","Barracas Central"],["AR","River Plate"],["BR","Red Bull Bragantino"],["BO","Blooming"],["VE","Carabobo"]],"SD":[["AR","River Plate"],["AR","Racing Club"],["AR","Deportivo Riestra"],["AR","San Lorenzo"],["AR","Tigre"],["AR","Barracas Central"],["BR","São Paulo"],["BR","Grêmio"],["BR","Red Bull Bragantino"],["BR","Atlético Mineiro"],["BR","Santos"],["BR","Vasco da Gama"]],"F1":[[["BO","The Strongest"],["VE","Deportivo Táchira"]],[["UY","Juventud"],["EC","Universidad Católica (Quito)"]],[["PY","2 de Mayo"],["PE","Alianza Lima"]]],"F2":[[["F1","1"],["PY","Guaraní"]],[["F1","0"],["CO","Deportes Tolima"]],[["F1","2"],["PE","Sporting Cristal"]],[["EC","Barcelona SC"],["AR","Argentinos Juniors"]],[["BO","Nacional Potosí"],["BR","Botafogo"]],[["VE","Carabobo"],["CL","Huachipato"]],[["CL","O'Higgins"],["BR","Bahia"]],[["UY","Liverpool"],["CO","Independiente Medellín"]]],"P1":[[["BO","Independiente Petrolero"],["BO","Guabirá"]],[["UY","Montevideo City Torque"],["UY","Defensor Sporting"]],[["VE","Academia Puerto Cabello"],["VE","Monagas SC"]],[["CL","Cobresal"],["CL","Audax Italiano"]],[["PE","Alianza Atlético"],["PE","Deportivo Garcilaso"]],[["BO","Blooming"],["BO","San Antonio Bulo Bulo"]],[["VE","Caracas FC"],["VE","Metropolitanos"]],[["CO","Atlético Nacional"],["CO","Millonarios"]],[["CL","Universidad de Chile"],["CL","Palestino"]],[["PY","Sportivo Trinidense"],["PY","Club Olimpia"]],[["EC","Deportivo Cuenca"],["EC","Libertad"]],[["PY","Nacional Asunción"],["PY","Deportivo Recoleta"]],[["UY","Boston River"],["UY","Racing"]],[["CO","América de Cali"],["CO","Atlético Bucaramanga"]],[["PE","Cienciano del Cusco"],["PE","Melgar"]],[["EC","Orense"],["EC","Macará"]]],"GL":[[["BR","Flamengo"],["AR","Estudiantes de La Plata"],["PE","Cusco FC"],["CO","Independiente Medellín"]],[["UY","Nacional"],["PE","Universitario"],["CL","Coquimbo Unido"],["CO","Deportes Tolima"]],[["BR","Fluminense"],["BO","Bolívar"],["VE","Deportivo La Guaira"],["AR","Independiente Rivadavia"]],[["AR","Boca Juniors"],["BR","Cruzeiro"],["CL","Universidad Católica"],["EC","Barcelona SC"]],[["UY","Peñarol"],["BR","Corinthians"],["CO","Independiente Santa Fe"],["AR","Platense"]],[["BR","Palmeiras"],["PY","Cerro Porteño"],["CO","Atlético Junior"],["PE","Sporting Cristal"]],[["EC","Liga de Quito"],["AR","Lanús"],["BO","Always Ready"],["BR","Mirassol"]],[["EC","Independiente del Valle"],["PY","Libertad"],["AR","Rosario Central"],["VE","Universidad Central"]]],"GS":[[["CO","América de Cali"],["AR","Tigre"],["EC","Macará"],["PE","Alianza Atlético"]],[["BR","Atlético Mineiro"],["PE","Cienciano del Cusco"],["VE","Academia Puerto Cabello"],["UY","Juventud"]],[["BR","São Paulo"],["CO","Millonarios"],["UY","Boston River"],["CL","O'Higgins"]],[["BR","Santos"],["AR","San Lorenzo"],["EC","Deportivo Cuenca"],["PY","Deportivo Recoleta"]],[["AR","Racing Club"],["VE","Caracas FC"],["BO","Independiente Petrolero"],["BR","Botafogo"]],[["BR","Grêmio"],["CL","Palestino"],["UY","Montevideo City Torque"],["AR","Deportivo Riestra"]],[["PY","Club Olimpia"],["BR","Vasco da Gama"],["CL","Audax Italiano"],["AR","Barracas Central"]],[["AR","River Plate"],["BR","Red Bull Bragantino"],["BO","Blooming"],["VE","Carabobo"]]]};
+/* temporada 1: el club entra donde estuvo en 2026 */
+function inicio26(){if(P.temporada!==1||P.copa||!P.club||P.fase==='pruebas'||P.div!=='A')return;
+ const es=x=>x[0]===P.liga&&x[1]===P.club,esta=l=>l.flat().some(es);
+ const q=esta(R26.F1)?['lib','F1']:esta(R26.F2)?['lib','F2']:esta(R26.GL)?['lib','G']:esta(R26.P1)?['sud','P1']:R26.SD.some(es)?['sud','G']:null;
+ if(q){iniciarCopa({t:q[0],e:q[1]});save()}}
+function rivales27(n,e){const R=P.copa.temp===1?R26:R27;const yo=P.club,pais=P.liga,es=x=>x[0]===pais&&x[1]===yo,obj=x=>({p:x[0],n:x[1]});
+ const azar=(pool,k,propio)=>{const r=[],usados=[pais];for(const[p,c]of[...pool].sort(()=>Math.random()-.5)){if(r.length===k)break;if(c===yo&&p===pais)continue;if(propio?p!==pais:usados.includes(p))continue;r.push({p,n:c});usados.push(p)}return r};
+ const F2=R.F2.flat().filter(x=>x[0]!=='F1'),F1=R.F1.flat(),P1=R.P1.flat();
+ const mio=R.F2.findIndex(q=>q.some(x=>es(x)||(x[0]==='F1'&&R.F1[+x[1]].some(es))));
+ if(e==='G'&&R.GL){const g=(P.copa.t==='lib'?R.GL:R.GS).find(g=>g.some(es));if(g)return g.filter(x=>!es(x)).map(obj)}
+ if(e==='F3'&&P.copa.temp===1&&mio>=0){const o=pick(R.F2[7-mio]);return[obj(o[0]==='F1'?pick(R.F1[+o[1]]):o)]}
+ if(e==='P1'){const par=R.P1.find(q=>q.some(es));return par?[obj(par.find(x=>!es(x)))]:azar(P1,1,true)}
+ if(e==='F1'){const par=R.F1.find(q=>q.some(es));return par?[obj(par.find(x=>!es(x)))]:azar(F1,1)}
+ if(e==='F2'){const i=R.F1.findIndex(q=>q.some(es));
+  const par=R.F2.find(q=>q.some(x=>es(x)||(x[0]==='F1'&&+x[1]===i)));
+  if(!par)return azar([...F2,...F1],1);
+  const o=par.find(x=>!es(x)&&!(x[0]==='F1'&&+x[1]===i));return[obj(o[0]==='F1'?pick(R.F1[+o[1]]):o)]}
+ if(e==='F3')return azar([...F2,...F1],n);
+ const lib=P.copa.t==='lib',pool=lib?[...R.LG,...F2]:[...R.SG,...P1,...F2];
+ return azar(pool,n)}
 function rivalesCopa(n,propio){const r=[],usados=[P.liga];
  while(r.length<n){const p=propio?P.liga:pick(CONMEBOL.filter(x=>!usados.includes(x))),c=pick(clubs(p,'A'));
   if(c.n===P.club||r.some(x=>x.n===c.n))continue;r.push({p,n:c.n});usados.push(p)}return r}
@@ -2517,9 +2551,10 @@ function iniciarCopa(q){if(!q){P.copa=null;return}
  P.copa={t:q.t,club:P.club,temp:P.temporada};etapaCopa(q.e);
  wa('Presidente',`Este año jugamos la Copa ${NOM_COPA[q.t]}. Arrancamos en: ${NOM_ET[q.e]}.`)}
 function etapaCopa(e){const k=P.copa;k.e=e;k.i=0;k.gf=0;k.gc=0;
+ if(k.temp<=2){k.riv=rivales27(e==='G'?3:1,e);if(e==='G')k.res=[];return}
  if(e==='G'){k.riv=rivalesCopa(3);k.res=[]}else k.riv=rivalesCopa(1,e==='P1')}
 const rivalCopa=()=>{const k=P.copa;return k.riv[k.e==='G'?k.i%3:0]};
-function fuerzaC(p,n){return((NIVELES[p]||{})[n]??(isBig(p,n)?76:64))}
+function fuerzaC(p,n){return((NIVELES[p]||{})[n]??(isBig(p,n)?76:64))+deltaN(p,n)}
 function golesC(a,b){const tope=Math.exp(-Math.min(4,1.25*Math.exp((fuerzaC(a.p,a.n)-fuerzaC(b.p,b.n))/25)));let g=0,x=Math.random();while(x>tope&&g<7){g++;x*=Math.random()}return g}
 /* desempate olímpico: puntos, después solo los partidos entre los empatados */
 function tablaCopa(){const k=P.copa,eq=[P.club,...k.riv.map(r=>r.n)];
@@ -2534,17 +2569,17 @@ function resultadoCopa(gf,gc){const k=P.copa,e=k.e,nom=NOM_COPA[k.t],r=rivalCopa
   if(k.t==='lib'){if(pos<=2)return etapaCopa(8);if(pos===3){k.t='sud';wa('DT','Terceros: bajamos a la Sudamericana.');return etapaCopa('PO')}}
   else{if(pos===1)return etapaCopa(8);if(pos===2)return etapaCopa('PO')}
   return finCopa(`Quedamos afuera en los grupos de la ${nom}.`)}
- k.gf+=gf;k.gc+=gc;const unico=e==='F';
+ k.gf+=gf;k.gc+=gc;const unico=e==='F'||(e==='P1'&&k.temp===1);
  if(!unico&&++k.i<2)return;
  let dg=k.gf-k.gc,como='';
  if(!dg&&e==='F'){const yo={p:P.liga,n:P.club};dg=golesC(yo,r)-golesC(r,yo);como=' en el alargue'}
  if(!dg){dg=chance(.5)?1:-1;como=' por penales'}
- if(dg>0){if(e==='F'){k.campeon=1;P.seg+=5000;diario(`¡${P.club} campeón de la ${nom}!`,`Ganó la final${como}.`,'bien');return finCopa(`¡CAMPEONES DE LA ${nom.toUpperCase()}${como}!`)}
+ if(dg>0){if(e==='F'){k.campeon=1;P.holder={temp:k.temp,p:P.liga,n:P.club,t:k.t};P.seg+=5000;diario(`¡${P.club} campeón de la ${nom}!`,`Ganó la final${como}.`,'bien');return finCopa(`¡CAMPEONES DE LA ${nom.toUpperCase()}${como}!`)}
   wa('DT',`Pasamos ${NOM_ET[e]} de la ${nom}${como}.`);return etapaCopa({F1:'F2',F2:'F3',F3:'G',P1:'G',PO:8,8:4,4:2,2:'F'}[e])}
  if(e==='F3'){k.t='sud';wa('DT',`Perdimos la Fase 3${como}. Vamos a la fase de grupos de la Sudamericana.`);return etapaCopa('G')}
  finCopa(`Eliminados de la ${nom} en ${NOM_ET[e]}${como}.`)}
 function simularCopa(){const yo={p:P.liga,n:P.club},r=rivalCopa();resultadoCopa(golesC(yo,r),golesC(r,yo))}
-const copaTitulo=()=>{const k=P.copa;return`${NOM_COPA[k.t]} · ${NOM_ET[k.e]}${k.e==='G'?' '+(k.i+1)+'/6':k.e==='F'?'':k.i?' · vuelta':' · ida'}`};
+const copaTitulo=()=>{const k=P.copa;return`${NOM_COPA[k.t]} · ${NOM_ET[k.e]}${k.e==='G'?' '+(k.i+1)+'/6':k.e==='F'||(k.e==='P1'&&k.temp===1)?'':k.i?' · vuelta':' · ida'}`};
 function copaHTML(){const k=P.copa;if(!k||k.club!==P.club||k.temp!==P.temporada)return'';
  return`<div class="card"><h3>Copa ${NOM_COPA[k.t]}</h3><p>${k.fin?esc(k.msg):esc(copaTitulo())+' · vs '+esc(rivalCopa().n)}</p>${k.e==='G'?tablaCopa().map((r,i)=>`<div class="row sp"><span>${i+1}. ${esc(r.n)}</span><b>${r.pts} pts (${r.pj} PJ)</b></div>`).join(''):''}</div>`}
 
@@ -2581,7 +2616,7 @@ function resultadoT(q,gf,gc){P.ultC=P.fecha;if(q==='int')return resultadoCopa(gf
  let pen='';if(!c.dg){c.dg=chance(.5)?1:-1;pen=' por penales'}
  const ultima=c.e===x.k.length-1;
  if(c.dg<0){c.sub=ultima;return fin(`Perdimos ${et} de la ${x.n}${pen}.`)}
- if(ultima){c.campeon=1;P.seg+=2000;diario(`¡${P.club} campeón de la ${x.n}!`,`Ganó la final${pen}.`,'bien');return fin(`¡CAMPEONES DE LA ${x.n.toUpperCase()}!`)}
+ if(ultima){c.campeon=1;(P.campNac=P.campNac||[]).push({temp:c.temp,p:c.p,d:c.d,n:P.club});P.seg+=2000;diario(`¡${P.club} campeón de la ${x.n}!`,`Ganó la final${pen}.`,'bien');return fin(`¡CAMPEONES DE LA ${x.n.toUpperCase()}!`)}
  wa('DT',`Pasamos ${et} de la ${x.n}${pen}.`);c.e++;c.i=0;c.dg=0;c.riv=rivalesN(1)}
 function simularT(q){const yo={p:P.liga,n:P.club},r=rivalT(q);resultadoT(q,golesC(yo,r),golesC(r,yo))}
 /* Apertura = primera rueda, Clausura = segunda (CO, PY, VE) */
@@ -2592,8 +2627,61 @@ function cierraApertura(){if(P.c||!CORTOS.includes(P.liga)||P.fecha!==Math.floor
 function campeonCorto(){const a=P.ape;if(P.c||!a||a.temp!==P.temporada||a.liga!==P.liga)return null;
  const cla=[...P.tabla].sort((x,y)=>(y.pts-(a.pts[y.n]||0))-(x.pts-(a.pts[x.n]||0))||(y.gf-y.gc)-(x.gf-x.gc))[0].n;
  wa('DT',`${cla} ganó el Clausura.`);return{ape:a.n,cla}}
+/* ===== EL MUNDO: todas las ligas avanzan a la vez ===== */
+const clubsBase=clubs;
+/* ascensos y descensos quedan guardados en la partida */
+clubs=(p,d)=>{const m=P&&P.mundo&&P.mundo.mov[p];if(!m)return clubsBase(p,d);
+ return['A','B','C'].flatMap(x=>clubsBase(p,x)).filter(c=>(m[c.n]||c.d)===d).map(c=>({...c,d}))};
+const elMundo=()=>P.mundo||(P.mundo={mov:{},niv:{},ligas:{},hist:[],news:[]});
+const deltaN=(p,n)=>(P&&P.mundo&&P.mundo.niv[p+'|'+n])||0;
+const MITADES=['AR','CO','PY','VE','PE','EC','UY'];
+function ligaM(p,d){const M=elMundo(),key=p+'|'+d;
+ if(!M.ligas[key]){const eq=clubs(p,d).map(c=>c.n).sort(()=>Math.random()-.5);if(eq.length<4)return null;M.ligas[key]={k:0,t:eq.map(n=>({n,pj:0,g:0,e:0,p:0,gf:0,gc:0,pts:0}))}}
+ return M.ligas[key]}
+const largoM=L=>{const n=L.t.length+L.t.length%2;return(n>24?1:2)*(n-1)};
+const ordenM=t=>[...t].sort((a,b)=>b.pts-a.pts||(b.gf-b.gc)-(a.gf-a.gc)||b.gf-a.gf||a.n.localeCompare(b.n));
+function golesM(p,a,b,casa){const f=n=>((NIVELES[p]||{})[n]??60)+deltaN(p,n);const tope=Math.exp(-Math.min(4,1.2*Math.exp((f(a)-f(b)+casa)/25)));let g=0,x=Math.random();while(x>tope&&g<7){g++;x*=Math.random()}return g}
+function noticia(t){const M=elMundo();M.news.unshift(t);M.news=M.news.slice(0,12)}
+function fechaM(p,d,L){const n=L.t.length+L.t.length%2,r=L.k%(n-1),vuelta=L.k>=n-1;
+ const pos=i=>L.t[i===0?0:1+(i-1+r)%(n-1)];
+ for(let i=0;i<n/2;i++){let a=pos(i),b=pos(n-1-i);if(!a||!b)continue;if(vuelta!==(i%2===1))[a,b]=[b,a];
+  const x=golesM(p,a.n,b.n,4),y=golesM(p,b.n,a.n,-4);
+  [[a,x,y],[b,y,x]].forEach(([q,f,c])=>{q.pj++;q.gf+=f;q.gc+=c;if(f>c){q.g++;q.pts+=3}else if(f===c){q.e++;q.pts++}else q.p++})}
+ L.k++;
+ if(MITADES.includes(p)&&L.k===Math.floor(largoM(L)/2)){const u=ordenM(L.t)[0];L.ape=u.n;L.pa=Object.fromEntries(L.t.map(q=>[q.n,q.pts]));if(d==='A')noticia(`${PAISES[p]}: ${u.n} ganó el Apertura.`)}}
+function avanzarMundo(frac){CONMEBOL.forEach(p=>['A','B'].forEach(d=>{const L=ligaM(p,d);if(!L)return;const meta=Math.round(Math.min(1,frac)*largoM(L));while(L.k<meta)fechaM(p,d,L)}))}
+function terminarMundo(){avanzarMundo(1);const M=elMundo();
+ CONMEBOL.forEach(p=>['A','B'].forEach(d=>{const L=ligaM(p,d);if(!L||(p===P.liga&&d===P.div))return;
+  L.campeon=ordenM(L.t)[0].n;if(L.pa)L.cla=[...L.t].sort((a,b)=>(b.pts-L.pa[b.n])-(a.pts-L.pa[a.n])||(b.gf-b.gc)-(a.gf-a.gc))[0].n;
+  M.hist.unshift({temp:P.temporada,p,d,n:L.campeon});if(d==='A')noticia(`${L.campeon} es campeón de ${PAISES[p]}.`)}));
+ M.hist=M.hist.slice(0,100)}
+/* divAntes: división del jugador antes del cierre; null si vuelve de un préstamo */
+function cerrarMundo(divAntes,final){const M=elMundo(),yo=P.club;
+ CONMEBOL.forEach(p=>{const A=ligaM(p,'A'),B=ligaM(p,'B');if(!A||!B)return;
+  const nombres=(d,L)=>p===P.liga&&(divAntes||P.div)===d?final:ordenM(L.t).map(r=>r.n),k=p==='BR'?4:p==='UY'?3:2;
+  let baja=nombres('A',A).slice(-k),sube=nombres('B',B).slice(0,k);
+  if(p===P.liga&&divAntes){baja=baja.filter(n=>n!==yo);sube=sube.filter(n=>n!==yo);
+   if(divAntes==='A'&&P.div==='B')baja=[yo,...baja].slice(0,k);if(divAntes==='B'&&P.div==='A')sube=[yo,...sube].slice(0,k)}
+  const q=Math.min(baja.length,sube.length);baja=baja.slice(0,q);sube=sube.slice(0,q);
+  const m=M.mov[p]||(M.mov[p]={}),niv=n=>M.niv[p+'|'+n]||0;
+  baja.forEach(n=>{m[n]='B';M.niv[p+'|'+n]=niv(n)-2});sube.forEach(n=>{m[n]='A';M.niv[p+'|'+n]=niv(n)+2});
+  if(q)noticia(`${PAISES[p]}: descienden ${baja.join(', ')}. Ascienden ${sube.join(', ')}.`)});
+ if(divAntes&&divAntes!==P.div&&(P.div==='C'||divAntes==='C'))(M.mov[P.liga]||(M.mov[P.liga]={}))[yo]=P.div;
+ /* los planteles cambian: el nivel se mueve un poco, sin alejarse del original */
+ CONMEBOL.forEach(p=>['A','B'].forEach(d=>{const L=M.ligas[p+'|'+d];if(!L)return;L.t.forEach(r=>{const key=p+'|'+r.n;M.niv[key]=clamp(Math.round((M.niv[key]||0)*.7+Math.random()*4-2+(r.n===L.campeon?2:0)),-8,8)})}));
+ M.ligas={}}
+let MV={p:null,d:'A'};
+function verMundo(p,d){MV={p,d};const y=scrollY;hogar('liga');scrollTo(0,y)}
+function mundoHTML(){const M=elMundo(),p=MV.p||(CONMEBOL.includes(P.liga)?P.liga:'UY'),d=MV.d,L=ligaM(p,d),mia=p===P.liga&&d===P.div;
+ const boton=(txt,a,b,on)=>`<button class="${on?'on':''}" onclick="verMundo('${a}','${b}')">${txt}</button>`;
+ const campeones=M.hist.filter(h=>h.p===p&&h.d===d).slice(0,5);
+ return`<div class="card"><h3>Otras ligas</h3><div class="tabs">${CONMEBOL.map(x=>boton(PAISES[x],x,d,x===p)).join('')}</div><div class="g2">${boton('Primera',p,'A',d==='A')}${boton('Segunda',p,'B',d==='B')}</div>
+ ${mia?'<p class="mute">Esta es tu liga: la tabla está más abajo.</p>':L?`<p class="mute">${L.ape?'Apertura: '+esc(L.ape):'Fecha '+L.k+' de '+largoM(L)}</p><table><tbody>${ordenM(L.t).map((r,i)=>`<tr><td class="pos">${i+1}</td><td class="eq"><div><span>${esc(r.n)}</span></div></td><td>${r.pj}</td><td>${r.gf-r.gc}</td><td><b>${r.pts}</b></td></tr>`).join('')}</tbody></table>`:'<p class="mute">Sin datos de esta división.</p>'}
+ ${campeones.map(h=>`<p>Temporada ${h.temp}: <b>${esc(h.n)}</b></p>`).join('')}</div>
+ ${M.news.length?`<div class="card"><h3>Noticias del mundo</h3>${M.news.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}`}
+
 /* ===== PANTALLA LIGA ===== */
-function ligaHTML(){return copaHTML()+(P.nac_c||[]).filter(c=>c.club===P.club&&c.temp===P.temporada).map(c=>`<div class="card"><h3>${defN(c).n}</h3><p>${c.fin?esc(c.msg):esc(tituloT('n'+P.nac_c.indexOf(c)))+' · vs '+esc(rivalT('n'+P.nac_c.indexOf(c)).n)}</p></div>`).join('')+ligaLocalHTML()}
+function ligaHTML(){return mundoHTML()+copaHTML()+(P.nac_c||[]).filter(c=>c.club===P.club&&c.temp===P.temporada).map(c=>`<div class="card"><h3>${defN(c).n}</h3><p>${c.fin?esc(c.msg):esc(tituloT('n'+P.nac_c.indexOf(c)))+' · vs '+esc(rivalT('n'+P.nac_c.indexOf(c)).n)}</p></div>`).join('')+ligaLocalHTML()}
 function ligaLocalHTML(){
  const zonas=P.c&&(P.c.r||P.c.n)&&P.c.etapa!=='fin',t=orden(zonas?P.tabla.filter(r=>P.c.zonas[P.c.zonas[0].includes(P.club)?0:1].includes(r.n)):P.tabla),empezo=t.some(r=>r.pj>0);
  const sube=P.div!=='A'||!!(P.c&&P.c.a),abajo={A:'B',B:'C'}[P.div],baja=!(P.c&&(P.c.b||P.c.a||P.c.r))&&!!(abajo&&clubs(P.liga,abajo).length);
@@ -2883,6 +2971,7 @@ async function imagenResumen(){
 
 /* ===== CALENDARIO: convocatorias, ofertas, fin de temporada ===== */
 function finSemana(){
+ avanzarMundo(P.fecha/Math.max(1,P.fixture.length));
  const casa=CASAS[P.casa];if(casa&&P.plata>=casa.g){P.plata-=casa.g;P.energia=clamp(P.energia+casa.en);P.moral=clamp(P.moral+casa.mo)}P.plata=Math.max(0,P.plata-gastoAutos());
  P.energia=clamp(P.energia+14);P.moral=clamp(P.moral+(70-P.moral)*.08);
  const L=P.fixture.length,key=P.temporada*100+P.fecha;
@@ -2917,7 +3006,7 @@ function aceptar(){const o=P.wa[OF].oferta;
  const avance=P.fecha/P.fixture.length,prev=P.num;unirse(o.p,o.n,valor(o,'sueldo'));P.fecha=Math.min(Math.round(avance*P.fixture.length),P.fixture.length-1);
  P.bonos={gol:valor(o,'gol'),asist:valor(o,'asist'),victoria:valor(o,'victoria'),firma:valor(o,'firma'),venta:o.prest?0:valor(o,'venta')};
  P.plata+=P.bonos.firma;P.num=prev>11?prev:ri(14,30);P.flags.traspasos=1;P.moral=clamp(P.moral+10);
- P.wa.forEach(m=>delete m.oferta);
+ P.wa.forEach(m=>delete m.oferta);copasAlLlegar();
  diario(`${P.apodo} es de ${o.n}`,`${o.prest?'Llega a préstamo':'Transferencia cerrada'}. Se pone la ${P.num}.`,'firma');check();save();verDiario()}
 function finTemporada(){
  if(pendiente())return hogar('inicio');
@@ -2928,23 +3017,25 @@ function finTemporada(){
  if(P.div==='A'&&med>=85&&t.pj>=12){P.flags.balon=1;premios.push('Balón de Oro')}
  if(P.num===10){if(t.tit>=P.fixture.length-1)P.ten[1]=true;if(t.goles>=15||t.asist>=15)P.ten[2]=true}
  const final=P.c&&P.c.anual?orden(P.c.anual):P.c&&P.c.a?ordenAnual():orden(P.tabla);
- const cupo=clasificaCopa(final.map(r=>r.n),{campeon:P.c?P.c.campeon:null,...(P.c&&P.c.ape?{ape:P.c.ape,cla:P.c.cla}:campeonCorto())});
- if(P.copa&&P.copa.campeon&&P.copa.temp===P.temporada)premios.push('¡Campeón de la '+NOM_COPA[P.copa.t]+'!');
+ terminarMundo();
+ repartirCupos(final.map(r=>r.n),{campeon:P.c?P.c.campeon:null,...(P.c&&P.c.ape?{ape:P.c.ape,cla:P.c.cla}:campeonCorto())});P.campNac=[];
+ if(P.holder&&P.holder.temp===P.temporada)premios.push('¡Campeón de la '+NOM_COPA[P.holder.t]+'!');
  check();if(!P.ten.every(Boolean))P.ten=[P.num===10,false,false,false,false];
  P.resumen={temporada:P.temporada,club:P.club,div:P.div,pais:PAISES[P.liga],edad:P.age,pos,pj:t.pj,goles:t.goles,asist:t.asist,media:Math.round(med),premios};
  const resumen=`Puesto ${pos} · ${t.goles} goles · ${t.asist} asistencias · media ${Math.round(med)}`;
  const r=P.residencia[P.liga]||{anos:0,edad:P.age};r.anos++;P.residencia={[P.liga]:r};
  if(!P.cumple||P.flags.cumple!==P.temporada)P.age++;P.temporada++;P.temporadasClub++;P.clubXP=clamp(P.clubXP+8);
  Object.values(P.titularNum).forEach(x=>{if(chance(.2))x.libre=true;else{x.libre=false;x.r=ri(58,78)}});
- if(P.prestamo){const b=P.prestamo;P.prestamo=null;unirse(b.p,b.n,b.sueldo);if(b.div){P.div=b.div;armarTabla()}wa('Representante',`Terminó el préstamo. Volvés a ${b.n}.`)}
+ const divAntes=P.div,finalN=final.map(r=>r.n);
+ if(P.prestamo){cerrarMundo(null,finalN);const b=P.prestamo;P.prestamo=null;unirse(b.p,b.n,b.sueldo);if(b.div){P.div=b.div;armarTabla()}wa('Representante',`Terminó el préstamo. Volvés a ${b.n}.`)}
  else{
   const abajo={A:'B',B:'C'}[P.div];
   if(P.c?P.div!=='A'&&[P.c.campeon,P.c.asc,P.c.sub,P.c.asc3].includes(P.club)&&!(!P.c.b&&P.c.campeon!==P.club&&P.c.asc!==P.club):pos<=2&&P.div!=='A'){P.div={C:'B',B:'A'}[P.div];premios.push('¡Ascenso!')}
   else if(abajo&&clubs(P.liga,abajo).length&&(P.c&&(P.c.b||P.c.a||P.c.r||P.c.m||P.c.n||P.c.br)?P.c.bajan.includes(P.club):pos>P.tabla.length-2)){P.div=abajo;bajo=true;P.moral=clamp(P.moral-15);P.rel.fans=clamp(P.rel.fans-8);wa('Presidente',`Nos fuimos al descenso. El año que viene hay que volver a la ${{B:'A',C:'B'}[abajo]}.`)}
-  armarTabla()}
+  cerrarMundo(divAntes,finalN);armarTabla()}
  if(chance(.12)&&P.rel.dt>40){const nuevas={DC:'MCO',EI:'ED',ED:'EI',MCO:'DC',MC:'MCO',MI:'EI',MD:'ED'};P.pos=nuevas[P.pos];wa('DT',`Te cambio de posición: ahora jugás de ${P.pos}.`)}
  if(bajo)premios.push('Descenso');
- P.temp={pj:0,goles:0,asist:0,tit:0,sumR:0};P.fase='juego';iniciarCopa(cupo);P.ultC=0;iniciarNac();ofertas();
+ P.temp={pj:0,goles:0,asist:0,tit:0,sumR:0};P.fase='juego';iniciarCopa(miCupo());P.ultC=0;iniciarNac();ofertas();
  diario(bajo?`${P.club} se fue al descenso`:premios[0]?`${premios[0]} ${P.apodo}`:`Se terminó la temporada`,resumen+'.',bajo?'mal':'bien');save();
  show(`<h2>Fin de temporada</h2><div class="card"><p>${resumen}</p>${premios.map(x=>`<h3>${x}</h3>`).join('')}<p>Ahora tenés ${P.age} años.</p></div>${paperHTML()}<button class="p w" onclick="imagenResumen()">Resumen para compartir</button><button class="w" onclick="hogar('wa')">Ver mensajes</button>
  ${DB.platino?'<button class="w" onclick="segunda()">Segunda Generación (hijo)</button>':''}`)}
